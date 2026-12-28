@@ -31,16 +31,16 @@
   D.OPP = [
     { id: 'hana', name: 'はなちゃん', bg: 'jinja', kuse: 'はじめたばかり。ゆっくり のんびり', hint: 'まずは タイミングよく タップ!',
       face: { style: 'girl', skin: '#ffe0c2', hair: '#4a2a18', ribbon: '#ff5a7a' }, kimono: 'k_ume', paddle: 'p_ume1', hane: 'h0',
-      ai: { sig: 118, spd: 0.75, acc: 0.2, gauge: 0.2 }, goal: { k: 'perfect', n: 3 } },
+      ai: { sig: 118, spd: 0.75, acc: 0.2, gauge: 0.2, kara: [0.338, 0.042, 0.05] }, goal: { k: 'perfect', n: 3 } },
     { id: 'tako', name: 'たこあげ太郎', bg: 'dote', kuse: '空ばかり見ている。左がにがて', hint: '画面の左をねらうと ミスしやすい',
       face: { style: 'boy', skin: '#f7c99a', hair: '#1e1410', hachimaki: '#ffffff' }, kimono: 'k_shima', paddle: 'p_tako1', hane: 'h1',
-      ai: { sig: 108, spd: 0.8, acc: 0.3, weak: 'L', gauge: 0.25 }, weakOpen: true, goal: { k: 'rally', n: 8 } },
+      ai: { sig: 108, spd: 0.8, acc: 0.3, weak: 'L', gauge: 0.25, kara: [0.355, 0.05, 0.05] }, weakOpen: true, goal: { k: 'rally', n: 8 } },
     { id: 'mochi', name: 'もちつき親方', bg: 'jinja', kuse: '強打が大好き。でも足がおそい', hint: '左右にふると 追いつけない',
       face: { style: 'dad', skin: '#eebd8e', hair: '#1a1210', hachimaki: '#e23b3b', brow: 2 }, kimono: 'k_koushi', paddle: 'p_fuji1', hane: 'h2',
-      ai: { sig: 98, spd: 0.52, acc: 0.3, smash: 0.4, gauge: 0.3 }, goal: { k: 'keep', n: 2 } },
+      ai: { sig: 98, spd: 0.52, acc: 0.3, smash: 0.4, gauge: 0.3, kara: [0.36, 0.05, 0.05] }, goal: { k: 'keep', n: 2 } },
     { id: 'otedama', name: 'おてだま ばあちゃん', bg: 'yuki', kuse: '高く上げて じらしてくる', hint: '高い球は よく見て、落ちてきたら タップ',
       face: { style: 'baa', skin: '#fbdcc0', hair: '#dcd8d2' }, kimono: 'k_kanoko', paddle: 'p_tsuru1', hane: 'h3',
-      ai: { sig: 88, spd: 0.7, acc: 0.4, lob: 0.45, gauge: 0.3, weak: 'R', weakK: 1.4 }, goal: { k: 'perfect', n: 6 } },
+      ai: { sig: 88, spd: 0.7, acc: 0.4, lob: 0.45, gauge: 0.3, weak: 'R', weakK: 1.4, kara: [0.37, 0.055, 0.05] }, goal: { k: 'perfect', n: 6 } },
     { id: 'shishi', name: '獅子舞 ししまる', boss: true, bg: 'ennichi', kuse: '【ボス】かみつき強打と、だましの ゆる球', hint: '強打のかまえでも、ゆるい球のときがある',
       face: { style: 'shishi' }, kimono: 'k_karakusa', paddle: 'p_kin1', hane: 'h4',
       ai: { sig: 80, spd: 0.8, acc: 0.45, smash: 0.35, feint: 0.25, gauge: 0.45 }, goal: { k: 'special', n: 1 } },
@@ -58,19 +58,19 @@
       ai: { sig: 63, spd: 0.7, acc: 0.6, wind: 0.5, lob: 0.2, gauge: 0.55 }, goal: { k: 'rally', n: 15 } },
     { id: 'karuta', name: 'かるた女王 さくや', bg: 'ennichi', kuse: '反応がはやい。ラリーが続くほど強い', hint: '長引かせず、強打と必殺で決めよう',
       face: { style: 'mom', skin: '#ffe4cc', hair: '#1c1420', kanzashi: '#ffd24a' }, kimono: 'k_seigaiha', paddle: 'p_ougi1', hane: 'h9',
-      ai: { sig: 62, spd: 1.05, acc: 0.5, smash: 0.15, tough: 1, gauge: 0.5, weak: 'L', weakK: 1.15 }, goal: { k: 'special', n: 1 } },
+      ai: { sig: 62, spd: 1.05, acc: 0.5, smash: 0.15, tough: 1, gauge: 0.5, weak: 'L', weakK: 1.15, yasashii: { sig: 70 } }, goal: { k: 'special', n: 1 } },
     { id: 'futa', name: '風の子 ふうた', bg: 'dote', kuse: '風を呼ぶうえに、魔球も打つ', hint: '風と魔球。ねらいの丸をよく見て',
       face: { style: 'boy', skin: '#f9d0a4', hair: '#2d6a6a', hachimaki: '#5ad1d1' }, kimono: 'k_asanoha', paddle: 'p_tako2', hane: 'h10',
-      ai: { sig: 58.5, spd: 1.0, acc: 0.6, wind: 0.35, curve: 0.3, gauge: 0.6, weak: 'R', weakK: 1.2 }, goal: { k: 'perfect', n: 14 } },
+      ai: { sig: 58.5, spd: 1.0, acc: 0.6, wind: 0.35, curve: 0.3, gauge: 0.6, weak: 'R', weakK: 1.2, yasashii: { sig: 64 } }, goal: { k: 'perfect', n: 14 } },
     { id: 'fuku', name: '福の神 ふくふく', bg: 'ennichi', kuse: '必殺ゲージが すぐたまる', hint: '必殺は「かんぺき」でだけ打ち返せる',
       face: { style: 'fuku' }, kimono: 'k_kin', paddle: 'p_tai1', hane: 'h11',
-      ai: { sig: 54.5, spd: 0.9, acc: 0.6, lob: 0.2, smash: 0.2, gauge: 1.7, spMax: 5 }, goal: { k: 'spreturn', n: 1 } },
+      ai: { sig: 56, spd: 0.9, acc: 0.6, lob: 0.2, smash: 0.2, gauge: 1.7, spMax: 5, yasashii: { sig: 61 } }, goal: { k: 'spreturn', n: 1 } },
     { id: 'rival', name: '影の羽子板師 くろがね', bg: 'yuki', kuse: '分身・魔球・強打。なんでも打つ', hint: 'かまえを見て、次の球を読もう',
       face: { style: 'dad', skin: '#e9c39a', hair: '#15151c', eyepatch: true, brow: 2 }, kimono: 'k_ichimatsu2', paddle: 'p_daruma2', hane: 'h7',
-      ai: { sig: 51.5, spd: 1.0, acc: 0.6, clone: 0.22, curve: 0.22, smash: 0.25, gauge: 0.7, weak: 'L', weakK: 1.2 }, goal: { k: 'keep', n: 2 } },
+      ai: { sig: 50, spd: 1.0, acc: 0.6, clone: 0.22, curve: 0.22, smash: 0.25, gauge: 0.7, weak: 'L', weakK: 1.2, yasashii: { sig: 55 } }, goal: { k: 'keep', n: 2 } },
     { id: 'hinode', name: '初日の出の神さま', boss: true, bg: 'fuji', kuse: '【横綱】すべての球と、まばゆい必殺', hint: 'こちらが勝っていると 本気を出してくる。落ちついて、1球ずつ',
       face: { style: 'hinode' }, kimono: 'k_kin2', paddle: 'p_hinode2', hane: 'h4',
-      ai: { sig: 63, spd: 1.2, acc: 0.53, clone: 0.15, curve: 0.2, smash: 0.25, lob: 0.12, wind: 0.15, gauge: 1.3, band: 0.3, honki: 2, focus: 2, spSig: 0.4, spMax: 5 }, goal: { k: 'rally', n: 20 } },
+      ai: { sig: 64, spd: 1.2, acc: 0.53, clone: 0.15, curve: 0.2, smash: 0.25, lob: 0.12, wind: 0.15, gauge: 1.3, band: 0.3, honki: 2, focus: 1, spSig: 0.4, spMax: 5, yasashii: { focus: 1.2 } }, goal: { k: 'rally', n: 20 } },
     { id: 'moko', name: '干支のひつじ もこ', secret: true, bg: 'fuji', kuse: '【ひみつ】ふわふわ浮いて、ストンと落ちる', hint: 'ふわふわ球は 落ちはじめが勝負',
       face: { style: 'sheep', skin: '#fff3e4', hair: '#fffdf6' }, kimono: 'k_ume2', paddle: 'p_hitsuji1', hane: 'h3',
       ai: { sig: 52, spd: 1.1, acc: 0.72, drop: 0.35, lob: 0.05, smash: 0.15, gauge: 0.8, band: 0.3, honki: 1, focus: 1, spMax: 4 }, goal: { k: 'perfect', n: 20 } }
@@ -170,6 +170,8 @@
     { id: 'nuki7', name: '七人抜き', d: '何人抜きで 7人 抜く', t: function (s) { return s.nuki >= 7; } },
     { id: 'nuki10', name: '十人抜き', d: '何人抜きで 10人 抜く', t: function (s) { return s.nuki >= 10; } },
     { id: 'nuki15', name: '十五人抜き', d: '何人抜きで 15人(ひとまわり)抜く', t: function (s) { return s.nuki >= 15; } },
+    { id: 'honki1', name: '本気の一勝', d: '本気の番付で 1勝する', t: function (s) { return s.honki >= 1; } },
+    { id: 'honkiYoko', name: '真の横綱', d: '本気の番付で 横綱に勝つ', t: function (s) { return !!s.honkiYoko; } },
     { id: 'day1', name: '一番勝負', d: '今日の一番勝負に 挑戦する', t: function (s) { return s.dailyDays >= 1; } },
     { id: 'day3', name: '三日つづけた', d: '一番勝負を 3日ぶん遊ぶ', t: function (s) { return s.dailyDays >= 3; } },
     { id: 'day7', name: '七日つづけた', d: '一番勝負を 7日ぶん遊ぶ', t: function (s) { return s.dailyDays >= 7; } },
@@ -197,5 +199,23 @@
 
   D.find = function (list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return list[0]; };
   D.itemCount = function () { return D.PADDLES.length + D.HANE.length + D.KIMONO.filter(function (k) { return !k.npc; }).length; };
+  /* ひとこと(吹き出し)。yarare = 墨を入れられたとき / doya = こちらに墨を入れたとき / honki = 本気の番付での口上。短く・だれも きずつけない言葉で */
+  D.SERIFU = {
+    hana:    { yarare: ['あれれ?', 'おかお まっくろ〜', 'つぎは まけないもん'], doya: ['やったぁ!', 'えへへ、ごめんね', 'いまの みた?'], honki: 'れんしゅう したもん!' },
+    tako:    { yarare: ['空 見てた…', 'たこが よんでる', '左は ずるいよ〜'], doya: ['風に のった!', 'たこより 高いぞ', '見たか、上昇気流'], honki: '今日は 羽根だけ 見る!' },
+    mochi:   { yarare: ['もち…じゃなくて 墨か', '腰に きた…', 'のびるのは もちだけに'], doya: ['ぺったん!', 'つきたて だぞ', 'ねばり勝ち!'], honki: 'もちを 食って 力百倍!' },
+    otedama: { yarare: ['あらまぁ', 'おしろいの かわりじゃ', '年の功が…'], doya: ['ほっほっほ', 'まだまだ 若いねぇ', 'お手玉より かんたん'], honki: 'むかしは 名人と よばれたよ' },
+    shishi:  { yarare: ['ガブ…がーん', 'かむ前に かかれた', '頭が まっくろ獅子'], doya: ['ガブッ!', '福を かんだぞ', '厄も おとした!'], honki: '本気の 舞を 見せよう' },
+    kururi:  { yarare: ['目が まわる〜', '軸が ぶれた…', 'こまった こまだ'], doya: ['よく回る!', 'くるっと 一本', '目が まわった?'], honki: '今日の こまは よく回る' },
+    sensei:  { yarare: ['むむ、達筆…', 'はねが 甘かった', 'これは 赤点じゃ'], doya: ['はなまる!', 'とめ・はね・はらい', 'お手本どおり'], honki: '清書の 時間じゃ' },
+    kage:    { yarare: ['ふ、不覚…', 'かくれる 顔がない', '覆面に しておけば…'], doya: ['ニンニン', '見えたかな?', '影は ふめぬ'], honki: '奥義、見せるで ござる' },
+    yuki:    { yarare: ['とけそう…', '白さが 自慢なのに', '雪で ふけるかな'], doya: ['ひえひえ〜', 'ふぶき 一丁!', 'つめたい 一打'], honki: 'ふぶきは ここからじゃ' },
+    karuta:  { yarare: ['お手つき…!', '札より 顔が 黒い', '一枚 とられたわ'], doya: ['はいっ!', 'いただきました', 'おそくてよ'], honki: '決まり字は もう 聞こえたわ' },
+    futa:    { yarare: ['風向き わるい〜', 'びゅーん…しょぼん', 'かぜ ひいたかも'], doya: ['びゅーん!', '追い風だ〜', '風まかせ!'], honki: '台風に なっちゃうぞ!' },
+    fuku:    { yarare: ['福は… 内?', 'これも 福の しるし', 'わっはっ…は?'], doya: ['わっはっは', '福の おすそわけ', '笑う門には 墨きたる'], honki: '福も 本気も 大盛りじゃ' },
+    rival:   { yarare: ['…やるな', 'この墨、忘れぬ', '名を 聞いておこう'], doya: ['まだまだだ', '修行が 足りぬ', '見切った'], honki: '手かげんは ここまでだ' },
+    hinode:  { yarare: ['ほう… まぶしいのう', '雲が かかったわい', '初日の出に 墨とは'], doya: ['ご来光じゃ', 'ありがたや〜', '今年も よろしく'], honki: '真の ご来光を 見せよう' },
+    moko:    { yarare: ['めぇ〜…', 'もこもこが まっくろ', '黒ひつじに なるめぇ'], doya: ['めぇ〜!', 'ふわふわ〜', 'ひつじが 一ぴき'], honki: 'ねむくない めぇ!' }
+  };
   window.DATA = D;
 })();

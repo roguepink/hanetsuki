@@ -1763,11 +1763,11 @@
     } else { // take
       base('#a6ad80', '#8f996c');
       dots(260, '#5a6a44', '#eef2c6', 0.22);
-      for (i = 0; i < 8; i++) fillEll(c, r() * bw * 0.7, r() * qh, 14 + r() * 12, 9 + r() * 8, rgba('#4f7a44', 0.30));
+      for (i = 0; i < 8; i++) fillEll(c, r() * bw * 0.7, r() * qh, 14 + r() * 12, 9 + r() * 8, rgba('#6f9460', 0.11));   // こけ(うすく。羽根の影と 見まちがえないように)
       for (i = 0; i < 3; i++) { // 丸い石
         x = bw * (0.45 + r() * 0.35); y = (i + 0.2 + r() * 0.5) * qh / 3; w = 9 + r() * 5;
-        fillEll(c, x + 2, y + 2.5, w, w * 0.8, rgba('#3f4a38', 0.35));
-        fillEll(c, x, y, w, w * 0.8, '#a4ab98');
+        fillEll(c, x + 1.5, y + 2, w, w * 0.8, rgba('#3f4a38', 0.14));
+        fillEll(c, x, y, w, w * 0.8, '#a9b09a');
         fillEll(c, x - w * 0.2, y - w * 0.2, w * 0.55, w * 0.4, '#bfc5b2');
       }
       for (i = 0; i < 2; i++) { // 竹の切り口

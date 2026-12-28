@@ -230,3 +230,14 @@ input.name { width: 100%; height: 48px; border: 2px solid var(--sumi); border-ra
 .stampline { word-break: keep-all; overflow-wrap: anywhere; }
 .stampline small { display: inline-block; font-size: 13px; font-weight: 800; margin-left: 4px; white-space: nowrap; }
 .box h3.preh { padding: 0 42px; line-height: 1.25; font-size: 17.5px; font-size: clamp(17px, 5.4vw, 20px); word-break: keep-all; overflow-wrap: anywhere; } .box h3.preh small { display: block; font-size: 14px; color: var(--cha); }
+
+/* 第4版: 本気の番付の星(紅=ふつう / 桃=やさしい)・今週の順位・名場面の札・あそびかたの窓 */
+.stars.hk b, .stars.hk b.g { color: #e23b3b; text-shadow: 0 1px 0 #6a0a10; } .stars.hk b.s { color: #ff9ab8; text-shadow: 0 1px 0 #a04a66; }
+.gotstar.hk b { color: #ff5a4a; } .gotstar.hk b.s { color: #ffb0c8; }
+.rankrow .champ { display: inline-block; margin-left: 0; padding: 0 5px; border-radius: 9px; background: var(--kin); border: 1.5px solid var(--sumi); font-style: normal; font-size: 13px; font-weight: 900; line-height: 1.35; white-space: nowrap; vertical-align: 1px; }
+.seg.cardkind { margin: 0 0 6px; } .seg.cardkind button { min-height: 40px; font-size: 14px; }
+.howto p { margin: 0 0 6px; font-size: 14px; line-height: 1.45; }
+@media (max-width: 359px) { .howto p { font-size: 13.5px; line-height: 1.4; margin-bottom: 5px; } }
+.stampline.best small { display: block; margin-left: 0; }
+.cardbig.kind { max-height: calc(46vh - 50px); } .cardbig.withbtn.kind { max-height: calc(40vh - 30px); }
+.ka, .ka p { word-break: keep-all; overflow-wrap: anywhere; }

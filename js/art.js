@@ -244,6 +244,7 @@
       c.fillStyle = def.hachimaki; c.save(); ell(c, 0, 0, 1.03, 0.99); c.clip(); c.fillRect(-1.1, -0.62, 2.2, 0.2); c.restore();
       c.beginPath(); c.moveTo(0.92, -0.52); c.lineTo(1.3, -0.74); c.lineTo(1.24, -0.42); c.closePath(); c.fill(); c.beginPath(); c.moveTo(0.92, -0.5); c.lineTo(1.3, -0.3); c.lineTo(1.1, -0.2); c.closePath(); c.fill();
     }
+    if (def.honki) { c.strokeStyle = '#2a0a0a'; c.lineWidth = 0.1; c.lineCap = 'round'; c.beginPath(); c.moveTo(-0.6, -0.4); c.lineTo(-0.2, -0.24); c.moveTo(0.6, -0.4); c.lineTo(0.2, -0.24); c.stroke(); }   // 本気の番付: きりっとした まゆ
     if (def.eyepatch) { c.fillStyle = '#15151c'; ell(c, 0.36, -0.02, 0.2, 0.18); c.fill(); c.strokeStyle = '#15151c'; c.lineWidth = 0.05; c.beginPath(); c.moveTo(-0.9, -0.4); c.lineTo(0.36, -0.08); c.lineTo(0.98, -0.2); c.stroke(); }
     c.restore();
     if (opt.sumi) for (i = 0; i < opt.sumi.length; i++) A.sumiMark(c, opt.sumi[i], r, i === opt.popI ? opt.popK : 1);
@@ -345,10 +346,29 @@
     var mood = pose.mood || 'n', k = look.kimono, bob, th, ex, f1, f2, hx, hy, g, wind = pose.wind || 0, hitK = sw > 0 && sw < 0.5 ? Math.sin(PI * sw / 0.5) : 0, reach, a0, gi, gt;
     var tele = sw > 0 ? null : pose.tele, tk = pose.tk == null ? 1 : pose.tk, hurt = pose.hurt || 0, ht = pose.ht || 0, lk = pose.look || { x: 0, y: 0 };
     var step = Math.sin(t * 17), sway, sl, hem, air = 0, sq = 1, spin = 1, back = 0, jy, armL = 0, hk = 0, i;
+    /* 待っている間の動き: 息づかい(br)・体重を左右にうつす(wsh)・相手が打つ前の小さな足ぶみ(rd)・打ったあとの残り(af)・相手ごとの くせ(qk) */
+    var idle = !run && !tele && sw <= 0 && mood === 'n' && hurt <= 0, tired = pose.tired || 0, br = Math.sin(t * (3 + 3 * tired)), rd = idle ? (pose.ready || 0) : 0, af = sw > 0 ? 0 : (pose.after || 0);
+    var qk = idle && !(pose.wind > 0.25) ? pose.quirk : null, shake = pose.shake || 0, wob = pose.wob || 0, wsh = 0, headR = 0, qth = null, qe = qk ? Math.min(1, 1 - (pose.wind || 0) * 4) : 0, ph;
     if (tele === 'clone' && !pose.ghost) {   // 分身のかまえ: 左右に うすい分身
       for (i = -1; i <= 1; i += 2) { c.save(); c.globalAlpha = 0.3 * tk; c.translate(i * (10 + 12 * tk + Math.sin(t * 22) * 3), 0); A.char(c, look, { t: t + i, mood: 'n', ghost: true }); c.restore(); }
     }
-    bob = run ? Math.abs(step) * 3.4 * run : Math.sin(t * 3) * 1.7;
+    bob = run ? Math.abs(step) * 3.4 * run : br * (2.6 + 1.8 * tired) + Math.abs(Math.sin(t * 9)) * 3 * rd;
+    if (idle) { sq = 1 + 0.03 * br * (1 + tired) - 0.035 * rd; wsh = Math.sin(t * 1.7) * 3.4; }
+    if (qk === 'hana') { headR = Math.sin(t * 2.4) * 0.2 * qe; wsh = Math.sin(t * 2.4) * 6 * qe; }                       // はなちゃん: るんるん 左右に ゆれる
+    else if (qk === 'tako') { headR = -0.24 * qe; armL = (-24 + Math.sin(t * 4) * 5) * qe; }                             // たこあげ太郎: 空を見上げて 糸を引く
+    else if (qk === 'mochi') { ph = Math.abs(Math.sin(t * 3.6)); bob = ph * 7 * qe; sq = 1 - 0.07 * (1 - ph) * qe; qth = 0.4 + ph * 1.5; }   // もちつき親方: ぺったん ぺったん
+    else if (qk === 'otedama') { armL = (-20 + Math.sin(t * 6) * 3) * qe; headR = Math.sin(t * 3) * 0.08; }              // ばあちゃん: お手玉
+    else if (qk === 'shishi') { ph = Math.sin(t * 1.4) > -0.2 ? 1 : 0; headR = Math.sin(t * 9) * 0.3 * ph * qe; bob += Math.abs(Math.sin(t * 9)) * 4 * ph * qe; }   // 獅子舞: 頭をふる
+    else if (qk === 'kururi') { ph = (t % 2.8) / 0.55; if (ph < 1) { spin = Math.cos(ph * TAU); if (Math.abs(spin) < 0.14) spin = spin < 0 ? -0.14 : 0.14; } }   // こま名人: ときどき くるっと回る
+    else if (qk === 'sensei') { qth = 0.9 + Math.sin(t * 2.2) * 0.55; headR = Math.sin(t * 2.2 + 0.6) * 0.07; }           // 書き初め先生: 空に字を書く
+    else if (qk === 'kage') { ph = Math.sin(t * 2.1); wsh = (ph > 0.55 ? 9 : ph < -0.55 ? -9 : ph * 16) * qe; sq = 0.94; }   // 忍者: さっ さっ と横に動く
+    else if (qk === 'yuki') { wsh = 0; headR = Math.sin(t * 2) * 0.1; }                                                  // 雪だるま: ごろん ごろん(下で かたむける)
+    else if (qk === 'karuta') { armL = -17 * qe; qth = 0.75 + (Math.sin(t * 5) > 0.86 ? 0.7 : 0); headR = -0.06; }        // かるた女王: そでを口もとに。ときどき 札を払う手
+    else if (qk === 'futa') { bob = Math.abs(Math.sin(t * 6)) * 7 * qe; wsh = Math.sin(t * 3) * 8 * qe; }                  // 風の子: ぴょんぴょん
+    else if (qk === 'fuku') { ph = Math.sin(t * 1.1) > 0 ? 1 : 0.25; sq = 1 + 0.055 * Math.sin(t * 11) * ph * qe; headR = Math.sin(t * 11) * 0.05 * ph; }   // 福の神: わっはっは と おなかが ゆれる
+    else if (qk === 'rival') { qth = 1.95 + Math.sin(t * 4.5) * 0.14; back = 0.07 * qe; wsh = 0; }                         // くろがね: 羽子板を 肩で とんとん
+    else if (qk === 'hinode') { bob = (7 + Math.sin(t * 1.8) * 5) * qe; air = 0.6 * qe; armL = -12 * qe; }                 // 神さま: ふわりと 浮く
+    else if (qk === 'moko') { bob = Math.abs(Math.sin(t * 3.1)) * 10 * qe; air = Math.abs(Math.sin(t * 3.1)) * 0.8 * qe; sq = 1 + 0.06 * Math.sin(t * 6.2) * qe; }   // ひつじ: ふわふわ はねる
     if (mood === 'joy') { jy = Math.abs(Math.sin(t * 8)); bob = jy * 14; air = jy; sq = 1 + 0.07 * (jy - 0.5); }   // 勝った側は とびはねる
     if (mood === 'sad') { bob = -3 - Math.min(1, ht / 0.5) * 2 + Math.sin(t * 2) * 0.6; }   // しょんぼり(少し しずむ)
     if (hurt > 0) { hk = Math.min(1, ht / 0.12) * (ht < 0.75 ? 1 : Math.max(0, 1 - (ht - 0.75) / 0.3)) * hurt; back = hk * 0.42; }   // のけぞる
@@ -357,21 +377,21 @@
     else if (tele === 'curve') { spin = Math.cos(Math.min(1, tk) * TAU); if (Math.abs(spin) < 0.14) spin = spin < 0 ? -0.14 : 0.14; }   // 魔球: くるっと ひと回り
     else if (tele === 'special') { bob += 5 + Math.sin(t * 30) * 1.2; }
     else if (tele === 'drop') { back = 0.1 * tk; }
-    sway = (run ? step * 0.06 * run : Math.sin(t * 1.7) * 0.018) + (tele === 'wind' ? Math.sin(t * 9) * 0.07 * tk : 0);
+    sway = (run ? step * 0.06 * run : Math.sin(t * 1.7) * (qk === 'yuki' ? 0.12 : qk === 'karuta' ? 0.07 : 0.045)) + (tele === 'wind' ? Math.sin(t * 9) * 0.07 * tk : 0) + (idle ? lk.x * 0.05 : 0) + af * 0.13;
     sl = (run ? Math.sin(t * 17 - 0.9) * 5 * run : Math.sin(t * 3 - 0.7) * 1.4) - lean * 5 + (tele === 'wind' ? Math.sin(t * 13) * 6 * tk : 0);   // そで(少し おくれて ゆれる)
     hem = (run ? Math.sin(t * 17 - 0.5) * 3.2 * run : Math.sin(t * 3 - 1.2) * 0.8) - lean * 3.5;   // すそ
     c.save();
     // 足(走ると ぱたぱた・とぶと ちぢむ)
-    f1 = run ? step * 6.5 * run : 0; f2 = -f1;
+    f1 = run ? step * 6.5 * run : Math.sin(t * 9) * 2.6 * rd; f2 = -f1;
     c.save(); c.translate(0, -air * 9);
     c.fillStyle = '#fff'; ell(c, -9 + f1 * 0.7, -3 - Math.max(0, f1) * 0.9, 7, 4); c.fill(); ell(c, 9 + f2 * 0.7, -3 - Math.max(0, f2) * 0.9, 7, 4); c.fill();
     c.fillStyle = '#c8281e'; c.fillRect(-12 + f1 * 0.7, -4.5 - Math.max(0, f1) * 0.9, 6, 1.6); c.fillRect(6 + f2 * 0.7, -4.5 - Math.max(0, f2) * 0.9, 6, 1.6);
     c.restore();
-    c.translate(lunge * 10 + hitK * 4 - back * 16, -bob - hitK * 3); c.rotate(lean * 0.16 + lunge * 0.2 + hitK * 0.13 - (sw > 0 ? 0 : wind * 0.07) + sway - back);   // 打つとき 体も少し前へ
+    c.translate(lunge * 10 + hitK * 4 - back * 16 + wsh + af * 6 + (idle ? lk.x * 2.5 : 0), -bob - hitK * 3 + af * 2.5); c.rotate(lean * 0.16 + lunge * 0.2 + hitK * 0.13 - (sw > 0 ? 0 : wind * 0.07) + sway - back);   // 打つとき 体も少し前へ
     if (sq !== 1 || spin !== 1) c.scale(spin * (2 - sq), sq);
     // 左そで(画面の左)
     g = A.kimonoFill(c, k);
-    armL = mood === 'joy' ? -22 - Math.sin(t * 8 + 1) * 4 : (tele === 'wind' ? -26 * tk : tele === 'special' ? -10 * tk : hurt > 0 ? -18 * hk : mood === 'sad' ? 5 : 0);
+    armL = mood === 'joy' ? -22 - Math.sin(t * 8 + 1) * 4 : (tele === 'wind' ? -26 * tk : tele === 'special' ? -10 * tk : hurt > 0 ? -18 * hk : mood === 'sad' ? 5 : armL + af * 9 - rd * 5);
     c.fillStyle = g; c.beginPath(); c.moveTo(-15, -57); c.lineTo(-33 + sl, -34 + armL); c.lineTo(-27 + sl * 1.3, -22 + armL * 1.1); c.lineTo(-13, -38); c.closePath(); c.fill();
     c.fillStyle = '#ffdcc0'; circ(c, -30 + sl, -27 + armL * 1.1, 4.2); c.fill();
     // 体(着物。すそが ゆれる)
@@ -382,7 +402,7 @@
     c.fillStyle = shade(k.obi.charAt(0) === '#' && k.obi.length === 7 ? k.obi : '#ffd24a', -0.25); c.fillRect(-3, -42, 6, 6);
     // 頭(羽根のほうへ 少し向く。しょんぼりは うつむく)
     ex = hk > 0.2 ? 'ko' : mood === 'joy' ? 'joy' : mood === 'sad' ? 'sad' : (sw > 0.05 && sw < 0.8) ? 'hit' : mood === 'wow' ? 'wow' : 'n';
-    c.save(); c.translate(lk.x * 2.2, -84 + lk.y * 1.4 + (mood === 'sad' ? 3 : 0)); c.rotate(-lean * 0.08 + lk.x * 0.06 + (mood === 'sad' ? 0.1 * Math.sin(t * 1.6) : 0) - back * 0.5);
+    c.save(); c.translate(lk.x * 2.2, -84 + lk.y * 1.4 + (mood === 'sad' ? 3 : 0)); c.rotate(-lean * 0.08 + lk.x * 0.06 + (mood === 'sad' ? 0.1 * Math.sin(t * 1.6) : 0) - back * 0.5 + headR + Math.sin(t * 26) * 0.24 * shake);   // shake = 首をふる(あわてて 打てないとき)
     A.face(c, 27, look.face, ex, { sumi: look.sumi, scribble: look.scribble, popI: pose.popI, popK: pose.popK, t: t, blink: pose.blink, lx: lk.x, ly: lk.y });
     c.restore();
     // 右うで+羽子板
@@ -395,7 +415,8 @@
     else if (tele === 'wind') th = 1.5 + Math.sin(t * 9) * 0.5 * tk;
     else if (tele === 'curve') th = 0.6 + 1.1 * Math.sin(Math.min(1, tk) * PI);
     else if (wind > 0 && mood !== 'joy' && mood !== 'sad') th = Math.max(mood === 'joy0' ? 1.75 : 0, 0.6 + 1.9 * wind * wind * (3 - 2 * wind));   // 羽根が近づくと ふりかぶる
-    else th = mood === 'joy' ? 1.2 + Math.sin(t * 8) * 0.45 : mood === 'sad' ? -0.9 + Math.sin(t * 2) * 0.05 : mood === 'joy0' ? 1.75 + Math.sin(t * 14) * 0.12 : 0.6 + Math.sin(t * 3) * 0.06;   // joy0 = 強打のかまえ(羽子板を高く)
+    else th = mood === 'joy' ? 1.2 + Math.sin(t * 8) * 0.45 : mood === 'sad' ? -0.9 + Math.sin(t * 2) * 0.05 : mood === 'joy0' ? 1.75 + Math.sin(t * 14) * 0.12 : qth != null ? 0.6 + (qth - 0.6) * qe : 0.6 + br * 0.17 + rd * 0.25;   // joy0 = 強打のかまえ(羽子板を高く)
+    if (sw <= 0) { if (af > 0) th += (-1.1 - th) * af; th += Math.sin(t * 44) * 0.22 * wob; }   // 打ったあとは ふりぬいた形が 少し残る / wob = 止まっている間に押すと 板が ぷるっと ゆれる
     if (wind > 0 && tele && sw <= 0) th = th + (0.6 + 1.9 * wind * wind * (3 - 2 * wind) - th) * Math.max(0, (wind - 0.55) / 0.45);   // 打つ直前は いつもの ふりかぶりへ
     reach = 19 + 7 * hitK;
     hx = 15 + Math.cos(th) * reach + lunge * 6; hy = -55 - Math.sin(th) * reach;
@@ -411,6 +432,42 @@
     A.paddle(c, look.paddle, 1);
     c.restore();
     c.fillStyle = '#ffdcc0'; circ(c, hx, hy, 4.6); c.fill();
+    // 白い息(お正月の 寒い朝)。長いラリーのあとは 息が はやい
+    if (pose.breath && (idle || mood === 'sad')) { ph = ((t * (3 + 3 * tired)) / TAU) % 1; if (ph < 0.5) { c.fillStyle = 'rgba(255,255,255,' + (0.55 * Math.sin(ph / 0.5 * PI)).toFixed(2) + ')'; circ(c, 15 + ph * 26, -75 - ph * 9, 3.5 + ph * 9); c.fill(); circ(c, 22 + ph * 34, -80 - ph * 13, 2.5 + ph * 7); c.fill(); } }
+    if (qk === 'otedama') for (i = 0; i < 3; i++) { ph = t * 4.2 + i * TAU / 3; c.fillStyle = ['#e23b3b', '#ffd24a', '#3a7ae0'][i]; circ(c, -37 + Math.cos(ph) * 9, -64 + Math.sin(ph) * 16, 3.8); c.fill(); c.strokeStyle = 'rgba(40,20,10,.5)'; c.lineWidth = 0.8; c.stroke(); }
+    if (qk === 'tako') {   // たこの糸と 小さな たこ
+      ph = Math.sin(t * 2) * 5; c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(-30 + sl, -27 + armL * 1.1); c.quadraticCurveTo(-46, -84, -54 + ph, -122); c.stroke();
+      c.fillStyle = '#e23b3b'; c.beginPath(); c.moveTo(-54 + ph, -140); c.lineTo(-45 + ph, -128); c.lineTo(-54 + ph, -114); c.lineTo(-63 + ph, -128); c.closePath(); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1; c.stroke();
+    }
+    if (shake > 0) { c.fillStyle = 'rgba(120,200,255,.95)'; for (i = -1; i <= 1; i += 2) { circ(c, i * (31 + (1 - shake) * 16), -106 - (1 - shake) * 9, 3.3); c.fill(); } }   // 首をふると あせが とぶ
+    c.restore();
+  };
+
+  /* ───────── 顔芸(顔の上に重ねる)。kind: ase あせ / puku ぷくー / gaan がーん / naki 大泣き / tama たましいが抜ける / doya 得意げ ───────── */
+  function star4(c, x, y, r) { c.beginPath(); c.moveTo(x, y - r); c.quadraticCurveTo(x, y, x + r, y); c.quadraticCurveTo(x, y, x, y + r); c.quadraticCurveTo(x, y, x - r, y); c.quadraticCurveTo(x, y, x, y - r); c.fill(); }
+  A.gei = function (c, r, kind, t) {
+    var i, k;
+    c.save(); c.scale(r, r); c.lineCap = 'round'; c.lineJoin = 'round';
+    if (kind === 'ase' || kind === 'gaan') {
+      c.fillStyle = '#7ac8ff'; c.strokeStyle = '#2a6ab0'; c.lineWidth = 0.03;
+      for (i = 0; i < (kind === 'ase' ? 2 : 1); i++) { k = (t * 0.9 + i * 0.5) % 1; c.save(); c.translate(0.8 + i * 0.17, -0.52 + k * 0.45 + i * 0.1); c.globalAlpha = 1 - k * 0.6; c.beginPath(); c.moveTo(0, -0.17); c.quadraticCurveTo(0.13, 0.04, 0, 0.09); c.quadraticCurveTo(-0.13, 0.04, 0, -0.17); c.fill(); c.stroke(); c.restore(); }
+    }
+    if (kind === 'gaan') { c.strokeStyle = 'rgba(70,60,150,.78)'; c.lineWidth = 0.05; for (i = 0; i < 6; i++) { c.beginPath(); c.moveTo(-0.5 + i * 0.2, -0.88); c.lineTo(-0.5 + i * 0.2, -0.5 + (i % 2) * 0.13 + Math.sin(t * 5 + i) * 0.03); c.stroke(); } }
+    if (kind === 'puku') {
+      k = 0.27 + Math.sin(t * 9) * 0.025; c.fillStyle = 'rgba(255,84,84,.55)'; ell(c, -0.6, 0.34, k, k * 0.82); c.fill(); ell(c, 0.6, 0.34, k, k * 0.82); c.fill();
+      c.strokeStyle = '#e23b3b'; c.lineWidth = 0.075; c.save(); c.translate(0.74, -0.68); k = 1 + Math.sin(t * 10) * 0.12; c.scale(k, k); for (i = 0; i < 4; i++) { c.rotate(PI / 2); c.beginPath(); c.moveTo(0.07, 0.21); c.quadraticCurveTo(0.07, 0.07, 0.21, 0.07); c.stroke(); } c.restore();
+    }
+    if (kind === 'naki') { c.fillStyle = 'rgba(120,200,255,.85)'; for (i = -1; i <= 1; i += 2) { c.beginPath(); c.moveTo(i * 0.3, 0.1); c.quadraticCurveTo(i * (0.5 + Math.sin(t * 12) * 0.03), 0.5, i * 0.42, 0.98); c.lineTo(i * 0.62, 0.98); c.quadraticCurveTo(i * (0.7 + Math.sin(t * 12 + 1) * 0.03), 0.5, i * 0.46, 0.1); c.closePath(); c.fill(); } }
+    if (kind === 'tama') {
+      k = Math.sin(t * 2.5) * 0.05; c.fillStyle = 'rgba(255,255,255,.94)'; c.strokeStyle = 'rgba(90,110,160,.85)'; c.lineWidth = 0.035;
+      c.beginPath(); c.moveTo(0.5, -0.86); c.quadraticCurveTo(0.62 + k, -1.0, 0.6 + k, -1.13); c.arc(0.82 + k, -1.25, 0.25, PI * 0.85, PI * 2.75); c.quadraticCurveTo(0.8 + k, -0.95, 0.5, -0.86); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#3a4a6a'; circ(c, 0.74 + k, -1.28, 0.03); c.fill(); circ(c, 0.9 + k, -1.28, 0.03); c.fill(); ell(c, 0.82 + k, -1.17, 0.035, 0.05); c.fill();
+    }
+    if (kind === 'doya') {
+      c.fillStyle = 'rgba(255,120,150,.45)'; ell(c, -0.6, 0.36, 0.2, 0.13); c.fill(); ell(c, 0.6, 0.36, 0.2, 0.13); c.fill();
+      c.fillStyle = '#ffd24a'; k = 0.5 + 0.5 * Math.sin(t * 8); star4(c, -0.98, -0.62, 0.2 + 0.1 * k); star4(c, 1.0, -0.78, 0.26 - 0.1 * k); c.fillStyle = '#fff'; star4(c, 0.86, -0.42, 0.1 + 0.05 * k);
+      c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 0.06; k = (t * 1.6) % 1; c.globalAlpha = 1 - k; for (i = -1; i <= 1; i += 2) { c.beginPath(); c.moveTo(i * 0.16, 0.36); c.quadraticCurveTo(i * (0.3 + k * 0.2), 0.5 + k * 0.1, i * (0.3 + k * 0.3), 0.66 + k * 0.16); c.stroke(); }   // ふふん(鼻息)
+    }
     c.restore();
   };
 
