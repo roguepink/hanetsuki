@@ -255,7 +255,7 @@
       ['速さ(' + Math.round(r.time) + '秒)', r.win ? Math.max(0, Math.round(180 - r.time)) * 3 : 0]
     ], sum = 0;
     parts.forEach(function (p) { sum += p[1]; });
-    if (!easy) { var bonus = Math.round(sum * 0.2); parts.push(['「ふつう」でねらった +20%', bonus]); sum += bonus; }
+    if (!easy) { var bonus = Math.round(sum * 0.2); parts.push(['「ふつう」で +20%', bonus]); sum += bonus; }
     return { total: sum, parts: parts };
   }
 

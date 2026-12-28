@@ -1,10 +1,13 @@
 'use strict';
 /* オフラインでも遊べるようにする(ホーム画面に入れたあと、電波がなくても起動する)。
-   ゲームは index.html 1枚で完結しているので、それと アイコン類だけを覚えておく。
+   ゲームの部品(index.html・css・js・背景の絵)と アイコン類を覚えておく。音楽(audio/)は大きいので、流れたときにだけ覚える。
    ゲームを直しただけなら VERSION は そのままでいい(開くたびに、まずネットで最新を取りにいくので)。
    FILES(覚えるファイル)を変えたときだけ VERSION を 1つ上げる(古い覚えを 一斉に捨てる)。 */
-const VERSION = 'hanetsuki-v1';
-const FILES = ['./', 'index.html', 'install.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png'];
+const VERSION = 'hanetsuki-v2';
+const FILES = ['./', 'index.html', 'install.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png',
+  'css/style.css', 'js/assets.js', 'js/data.js', 'js/art.js', 'js/bg.js', 'js/sound.js', 'js/store.js', 'js/engine.js', 'js/game.js', 'js/ui.js',
+  'img/bg/jinja.jpg', 'img/bg/yuki.jpg', 'img/bg/dote.jpg', 'img/bg/ennichi.jpg', 'img/bg/fuji.jpg',
+  'shots/1.jpg', 'shots/2.jpg', 'shots/3.jpg', 'shots/4.jpg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -23,7 +26,7 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     fetch(req)
       .then((res) => {
-        if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
+        if (res.status === 200) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)).catch(() => {}); }   // 一部だけの返事(206・音楽の途中読み)は覚えない
         return res;
       })
       .catch(() => caches.match(req).then((hit) => hit || caches.match('index.html')))

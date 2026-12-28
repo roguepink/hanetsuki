@@ -87,8 +87,8 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .seg button + button { border-left: 2px solid var(--sumi); }
 .seg button.on { background: var(--aka); color: #fff; }
 .seg button small { display: block; font-size: 10.5px; font-weight: 700; opacity: .9; }
-.tabs { display: flex; gap: 6px; flex: none; margin-bottom: 8px; overflow-x: auto; touch-action: pan-x; }
-.tabs button { flex: 1 0 auto; min-height: 44px; padding: 0 10px; border: 2px solid var(--cha); border-radius: 12px; background: #fff; font-weight: 800; font-size: 13.5px; white-space: nowrap; }
+.tabs { display: flex; gap: 4px; flex: none; margin-bottom: 8px; overflow-x: auto; touch-action: pan-x; }
+.tabs button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 2px; border: 2px solid var(--cha); border-radius: 12px; background: #fff; font-weight: 800; font-size: 12px; white-space: nowrap; }
 .tabs button.on { background: var(--beni); color: #fff; border-color: var(--beni); }
 .big { font-size: 40px; font-weight: 900; color: var(--beni); line-height: 1.1; }
 .rankrow { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 58px; padding: 4px 8px; border: 2px solid var(--cha); border-radius: 14px; background: #fff; margin-bottom: 7px; text-align: left; }

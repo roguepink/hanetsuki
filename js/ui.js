@@ -40,7 +40,7 @@
   function whoRow() {
     return '<div class="who">' + S.players.map(function (p) { return '<button type="button" data-act="who" data-id="' + p.id + '" class="' + (p.id === S.cur ? 'on' : '') + '"><span data-draw="pface" data-id="' + p.id + '" data-s="36"></span>' + esc(p.name) + '</button>'; }).join('') + '<button type="button" class="add" data-act="addPlayer">+ 足す</button></div>';
   }
-  function demo() {   // 題名のうしろで、AI どうしが打ち合う
+  function demo() {   // 題名のうしろで、相手どうしが打ち合う(見本の試合)
     var a = D.OPP[Math.floor(Math.random() * 4)], b = D.OPP[5 + Math.floor(Math.random() * 6)];
     G.start({ mode: 'demo', bg: 'fuji', A: { human: false, ai: { sig: 55, spd: 1, acc: 0.6 }, look: ST.look(ST.cur()), name: '' }, B: { human: false, ai: { sig: 55, spd: 1, acc: 0.6 }, look: ST.oppLook(b), name: '' }, onEnd: function () { if (UI.scr === 'title') demo(); } });
   }
@@ -126,7 +126,7 @@
       '<div class="tabs">' + keys.map(function (d, i) { return '<button type="button" data-act="day" data-i="' + i + '" class="' + (d === cur ? 'on' : '') + '">' + d.n + ' ' + ST.dateLabel(d.k) + '</button>'; }).join('') + '</div><div class="scroll">' +
       (UI.chal && UI.chal.date === cur.k ? '<div class="chal">挑戦状がとどいた!<br><span class="big">' + UI.chal.score + '点</span><br>を こえてみて</div>' : '') +
       '<div class="card"><h3>' + ST.dateLabel(cur.k) + 'の相手(だれが遊んでも同じ)</h3><div class="vsface"><span data-draw="opp" data-id="' + o.id + '" data-s="84"></span><div><b style="font-size:18px">' + esc(o.name) + '</b><p class="note" style="margin:2px 0 0">' + esc(o.kuse) + '</p></div></div></div>' +
-      '<div class="card center"><h3>' + esc(p.name) + ' の 最高点</h3><div class="big">' + (mine ? mine.score + '<small style="font-size:18px">点</small>' : '—') + '</div>' +
+      '<div class="card center"><h3>' + esc(p.name) + ' の 最高点</h3><div class="big">' + (mine ? mine.score + '<small style="font-size:18px">点</small>' : '<small style="font-size:17px;color:#5a3a2a">まだ 遊んでいません</small>') + '</div>' +
       (rows.length > 1 ? '<p class="note">' + rows.map(function (q, i) { return (i + 1) + '位 ' + esc(q.name) + ' ' + q.daily[cur.k].score + '点'; }).join(' / ') + '</p>' : '') +
       '<p class="note">点数 = 相手につけた墨 + 勝ち + 受けなかった墨 + かんぺき + 最長ラリー + 速さ。<br>何度でも挑戦でき、その日の最高点が残ります。</p></div>' +
       '<button type="button" class="btn red" data-act="goDaily" data-k="' + cur.k + '">挑戦する</button>' +
@@ -187,7 +187,7 @@
       '<div class="acts">' +
       (S.bags > 0 ? '<button type="button" class="btn red" data-act="bag">福袋をあける(' + S.bags + 'こ)</button>' : '') +
       '<div class="row">' + (next ? '<button type="button" class="btn" data-act="pre" data-i="' + (L.key + 1) + '">次の相手へ</button>' : '') + '<button type="button" class="btn' + (next ? ' white' : '') + '" data-act="again">もう1回</button></div>' +
-      '<div class="row"><button type="button" class="btn white sm" data-act="share">結果の札を送る</button>' + (L.mode === 'daily' ? '<button type="button" class="btn white sm" data-act="challenge" data-k="' + L.key + '">挑戦状を送る</button>' : '') + '<button type="button" class="btn white sm" data-act="' + (L.mode === 'daily' ? 'daily' : 'ladder') + '">もどる</button></div></div>';
+      '<div class="row"><button type="button" class="btn white sm" data-act="share">札を送る</button>' + (L.mode === 'daily' ? '<button type="button" class="btn white sm" data-act="challenge" data-k="' + L.key + '">挑戦状</button>' : '') + '<button type="button" class="btn white sm" data-act="' + (L.mode === 'daily' ? 'daily' : 'ladder') + '">もどる</button></div></div>';
     root = put(h, 'res dim'); root.querySelector('#cardSlot').appendChild(card);
   };
 
@@ -290,7 +290,7 @@
   /* ───────── 図鑑 ───────── */
   UI.zukan = function () {
     UI.scr = 'zukan'; G.stop(); G.idleBg = 'jinja'; bgm('title');
-    var p = ST.cur(), tab = UI.zukanTab, tabs = [['paddle', '羽子板'], ['hane', '羽根'], ['kimono', '着物'], ['bg', '背景'], ['stamp', 'スタンプ帳']], body = '', list, own, n;
+    var p = ST.cur(), tab = UI.zukanTab, tabs = [['paddle', '羽子板'], ['hane', '羽根'], ['kimono', '着物'], ['bg', '背景'], ['stamp', 'スタンプ']], body = '', list, own, n;
     if (tab === 'stamp') {
       n = Object.keys(S.stamps).length;
       body = '<p class="note center">スタンプ ' + n + ' / ' + D.STAMPS.length + '(1つ押すごとに 福袋1つ)</p>' + D.STAMPS.map(function (s) { var ok = !!S.stamps[s.id]; return '<div class="stamp' + (ok ? ' ok' : '') + '"><i>' + (ok ? '済' : '') + '</i><span><b>' + s.name + '</b><small>' + s.d + '</small></span></div>'; }).join('');
@@ -298,7 +298,7 @@
       body = '<p class="note center">背景 ' + S.own.bg.length + ' / ' + window.BG.list.length + '(その場所の相手に勝つと ふえる。ふたりで対戦で えらべる)</p><div class="grid wide">' + window.BG.list.map(function (b) { var ok = S.own.bg.indexOf(b.id) >= 0; return ok ? '<div class="cell"><span data-draw="bg" data-id="' + b.id + '" data-w="130" data-h="100"></span><small style="font-size:12px">' + b.name + '</small></div>' : '<div class="cell no">？</div>'; }).join('') + '</div>';
     } else {
       list = tab === 'paddle' ? D.PADDLES : tab === 'hane' ? D.HANE : D.KIMONO.filter(function (k) { return !k.npc; }); own = S.own[tab];
-      body = '<div class="vsface" style="margin-bottom:6px"><span data-draw="me" data-s="84"></span><p class="note" style="margin:0"><b style="font-size:15px;color:#1c1210">' + esc(p.name) + '</b><br>' + tabs.filter(function (t) { return t[0] === tab; })[0][1] + ' ' + own.length + ' / ' + list.length + '<br>持っている絵を タップすると 着がえます。<br>ふえ方: 勝つ・星・スタンプ → 福袋</p></div><div class="grid">' +
+      body = '<div class="vsface" style="margin-bottom:6px"><span data-draw="me" data-s="84"></span><p class="note" style="margin:0"><b style="font-size:15px;color:#1c1210">' + esc(p.name) + '</b><br>' + tabs.filter(function (t) { return t[0] === tab; })[0][1] + ' ' + own.length + ' / ' + list.length + '<br>持っている絵を タップすると 着がえます。<br>ふえ方: 星・スタンプ・一番勝負 → 福袋</p></div><div class="grid">' +
         list.map(function (x) { var ok = own.indexOf(x.id) >= 0; return ok ? '<button type="button" class="cell' + (p[tab] === x.id ? ' on' : '') + '" data-act="equip" data-k="' + tab + '" data-id="' + x.id + '"><span data-draw="icon" data-k="' + tab + '" data-id="' + x.id + '" data-s="60"></span><small>' + x.name + '</small></button>' : '<div class="cell no">？</div>'; }).join('') + '</div>';
     }
     var sc = document.querySelector('#zScroll'), top = sc ? sc.scrollTop : 0;
