@@ -43,7 +43,7 @@
       ai: { sig: 80, spd: 0.8, acc: 0.45, smash: 0.35, feint: 0.25, gauge: 0.45 }, goal: { k: 'special', n: 1 } },
     { id: 'kururi', name: 'こま名人 くるり', bg: 'ennichi', kuse: 'くるっと曲がる魔球', hint: '魔球は とちゅうで向きが変わる。あわてず タップ',
       face: { style: 'boy', skin: '#ffd2a6', hair: '#3b2a55', topknot: true }, kimono: 'k_mizutama', paddle: 'p_koma1', hane: 'h5',
-      ai: { sig: 74, spd: 0.85, acc: 0.5, curve: 0.45, gauge: 0.45 }, goal: { k: 'rally', n: 12 } },
+      ai: { sig: 76, spd: 0.85, acc: 0.5, curve: 0.3, gauge: 0.45 }, goal: { k: 'rally', n: 12 } },
     { id: 'sensei', name: '書き初め先生', bg: 'jinja', kuse: 'ねらいが正確。左右にふってくる', hint: 'かんぺきで打ち返せば 相手もくずれる',
       face: { style: 'jii', skin: '#f0caa2', hair: '#e8e8e8', glasses: true }, kimono: 'k_muji2', paddle: 'p_matsu1', hane: 'h6',
       ai: { sig: 69, spd: 0.9, acc: 0.9, gauge: 0.5 }, goal: { k: 'perfect', n: 10 } },

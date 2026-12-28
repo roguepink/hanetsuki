@@ -107,7 +107,7 @@
   };
   function sideA(p) { var o = { human: true, easy: p.easy !== false, look: ST.look(p), name: p.name }; if (Q.bot) o.bot = E.BOTS[Q.bot] || E.BOTS.average; return o; }
   function startMatch(o) {
-    closeModal(); $ui.innerHTML = ''; UI.scr = 'match'; $toast.classList.remove('show'); $pause.classList.remove('hidden'); $pause.classList.toggle('mid', !!o.twoP);
+    closeModal(); $ui.innerHTML = ''; UI.scr = 'match'; $toast.innerHTML = ''; $pause.classList.remove('hidden'); $pause.classList.toggle('mid', !!o.twoP);
     G.idleBg = null; G.start(o); bgm(o.boss ? 'boss' : 'match');
   }
   UI.goLadder = function (i) {
@@ -127,7 +127,7 @@
     if (nuki) {
       G.idleBg = 'jinja';
       rows = S.players.filter(function (q) { return q.nuki; }).sort(function (a, b) { return b.nuki.score - a.nuki.score; }).slice(0, 3);
-      h += '<div class="scroll"><div class="card"><h3>何人抜き</h3><p class="note" style="margin:0">番付の相手が、1人目から 次々に出てきます。<br>・相手は <b>墨3つ</b>で 交代<br>・自分の墨は <b>持ちこし</b>(1人抜くごとに 1つ消える)<br>・墨5つで おしまい。何人 抜けるかな?</p></div>' +
+      h += '<div class="scroll"><div class="card"><h3>何人抜き</h3><p class="note" style="margin:0">番付の相手が、1人目から 次々に出てきます(だんだん 手ごわくなる)。<br>・相手は <b>墨3つ</b>で 交代<br>・自分の墨は <b>持ちこし</b>(1人抜くごとに 1つ消える)<br>・墨5つで おしまい。何人 抜けるかな?</p></div>' +
         '<div class="card center"><h3>' + esc(p.name) + ' の 最高記録</h3><div class="big">' + (p.nuki ? p.nuki.n + '<small style="font-size:18px">人抜き</small> ' + p.nuki.score + '<small style="font-size:18px">点</small>' : '<small style="font-size:17px;color:#5a3a2a">まだ 遊んでいません</small>') + '</div>' +
         (rows.length > 1 ? '<p class="note">' + rows.map(function (q, i) { return (i + 1) + '位 ' + esc(q.name) + ' ' + q.nuki.n + '人・' + q.nuki.score + '点'; }).join(' / ') + '</p>' : '') +
         '<p class="note">点数 = 抜いた人数×1000 + 相手につけた墨×100 + かんぺきの割合。</p></div></div>' +
@@ -154,9 +154,10 @@
   };
 
   /* ───────── 何人抜き: 墨を持ちこしたまま、次々に出てくる相手を 何人抜けるか ───────── */
-  function nukiOpp(i) {   // 15人を抜いたら、もう1周(少しずつ強くなる)
-    var o = D.OPP[i % D.OPP.length], lap = Math.floor(i / D.OPP.length), ai = o.ai, k;
-    if (lap) { ai = {}; for (k in o.ai) ai[k] = o.ai[k]; ai.sig = o.ai.sig * Math.pow(0.85, lap); }
+  function nukiOpp(i) {   // 1人ごとに 相手のタイミングが7%ずつ鋭くなる(長引きすぎない)。15人を抜いたら もう1周
+    var o = D.OPP[i % D.OPP.length], ai = {}, k;
+    for (k in o.ai) ai[k] = o.ai[k];
+    ai.sig = o.ai.sig * Math.pow(0.93, i);
     return { o: o, ai: ai };
   }
   UI.goNuki = function () { var p = ST.cur(); ensureMode(p); UI.nk = { p: p, i: 0, sumi: [], tot: { n: 0, sumi: 0, perfect: 0, hits: 0 } }; nukiNext(); };

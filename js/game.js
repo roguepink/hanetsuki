@@ -508,7 +508,7 @@
     // サーブの合図
     if (m.phase === 'serve' && m.S[m.server].human && !m.S[m.server].bot && m.serveT > 0.3 && !G.banner) {
       ctx.save(); if (m.twoP && m.server === 'B') { ctx.translate(W, H); ctx.rotate(PI); }
-      ctx.globalAlpha = 0.75 + 0.25 * Math.sin(G.t * 6); text('タップで サーブ!', W / 2, H * (m.twoP ? 0.64 : 0.555), 22, '#fff', { lw: 6 }); ctx.restore();
+      ctx.globalAlpha = 0.75 + 0.25 * Math.sin(G.t * 6); text('タップで サーブ!', W / 2, H * (m.twoP ? 0.56 : 0.555), 22, '#fff', { lw: 6 }); ctx.restore();
     }
     if (m.phase === 'point') pointScene();
     if (m.phase === 'end') endScene();
