@@ -28,12 +28,12 @@
     megane: function () { return [ring(-0.38, 0.04, 0.3), ring(0.38, 0.04, 0.3), [-0.09, -0.02, 0, -0.07, 0.09, -0.02], [-0.67, -0.02, -0.98, -0.14], [0.67, -0.02, 0.98, -0.14]]; },
     maruL: function () { return [ring(-0.38, 0.04, 0.31)]; },
     maruR: function () { return [ring(0.38, 0.04, 0.31)]; },
-    batsuL: function () { return [[-0.8, 0.12, -0.38, 0.56], [-0.38, 0.11, -0.81, 0.56]]; },
-    batsuR: function () { return [[0.8, 0.12, 0.38, 0.56], [0.38, 0.11, 0.81, 0.56]]; },
-    uzuL: function () { return [spiral(-0.58, 0.33, 0.29, 2.4, 1)]; },
-    uzuR: function () { return [spiral(0.58, 0.33, 0.29, 2.4, -1)]; },
-    hige: function () { return [[-0.03, 0.26, -0.24, 0.2, -0.46, 0.3, -0.66, 0.2, -0.72, 0.03, -0.6, -0.04, -0.52, 0.06], [0.03, 0.26, 0.24, 0.2, 0.46, 0.3, 0.66, 0.2, 0.72, 0.03, 0.6, -0.04, 0.52, 0.06]]; },
-    neko: function () { return [[-0.18, 0.2, -0.86, 0.04], [-0.18, 0.27, -0.9, 0.28], [-0.18, 0.34, -0.84, 0.52], [0.18, 0.2, 0.86, 0.04], [0.18, 0.27, 0.9, 0.28], [0.18, 0.34, 0.84, 0.52], [-0.08, 0.16, 0.08, 0.16, 0, 0.25, -0.08, 0.16]]; },
+    batsuL: function () { return [[-0.77, 0.26, -0.41, 0.62], [-0.41, 0.25, -0.78, 0.62]]; },
+    batsuR: function () { return [[0.77, 0.26, 0.41, 0.62], [0.41, 0.25, 0.78, 0.62]]; },
+    uzuL: function () { return [spiral(-0.6, 0.45, 0.27, 1.9, 1)]; },
+    uzuR: function () { return [spiral(0.6, 0.45, 0.27, 1.9, -1)]; },
+    hige: function () { return [[-0.03, 0.35, -0.24, 0.29, -0.46, 0.39, -0.66, 0.3, -0.75, 0.19, -0.68, 0.13, -0.61, 0.2], [0.03, 0.35, 0.24, 0.29, 0.46, 0.39, 0.66, 0.3, 0.75, 0.19, 0.68, 0.13, 0.61, 0.2]]; },
+    neko: function () { return [[-0.18, 0.3, -0.86, 0.2], [-0.18, 0.36, -0.9, 0.4], [-0.18, 0.42, -0.84, 0.6], [0.18, 0.3, 0.86, 0.2], [0.18, 0.36, 0.9, 0.4], [0.18, 0.42, 0.84, 0.6], [-0.08, 0.25, 0.08, 0.25, 0, 0.34, -0.08, 0.25]]; },
     mayu: function () { return [[-0.7, -0.32, -0.36, -0.46, 0, -0.36, 0.36, -0.46, 0.7, -0.32], [-0.66, -0.25, -0.32, -0.39, 0, -0.3, 0.32, -0.39, 0.66, -0.25], [-0.6, -0.2, -0.3, -0.33, 0, -0.25, 0.3, -0.33, 0.6, -0.2]]; },
     heno: function () { return [[-0.7, -0.28, -0.44, -0.56, -0.12, -0.32], [-0.66, -0.2, -0.44, -0.46, -0.16, -0.26], [0.12, -0.32, 0.44, -0.56, 0.7, -0.28], [0.16, -0.26, 0.44, -0.46, 0.66, -0.2]]; },
     guru: function () { return [spiral(-0.4, -0.42, 0.2, 2.2, 1), spiral(0.4, -0.42, 0.2, 2.2, -1)]; },
@@ -42,7 +42,7 @@
     ago: function () { return [[-0.42, 0.6, -0.32, 0.9, -0.2, 0.66, -0.08, 0.98, 0.04, 0.66, 0.16, 0.96, 0.28, 0.64, 0.42, 0.86]]; },
     yagi: function () { return [[-0.2, 0.66, 0.2, 0.66], [-0.16, 0.68, -0.08, 1.0, 0, 1.14], [0, 0.68, 0, 1.14], [0.16, 0.68, 0.08, 1.0, 0, 1.14]]; }
   };
-  A.MARK_AT = { megane: [0, -0.02], maruL: [-0.36, -0.02], maruR: [0.36, -0.02], batsuL: [-0.58, 0.33], batsuR: [0.58, 0.33], uzuL: [-0.58, 0.33], uzuR: [0.58, 0.33], hige: [0, 0.2], neko: [0, 0.28], mayu: [0, -0.34], heno: [0, -0.38], guru: [0, -0.42], hoshi: [0, -0.66], hanamaru: [0, -0.66], ago: [0, 0.78], yagi: [0, 0.88] };
+  A.MARK_AT = { megane: [0, 0.04], maruL: [-0.38, 0.04], maruR: [0.38, 0.04], batsuL: [-0.6, 0.44], batsuR: [0.6, 0.44], uzuL: [-0.6, 0.45], uzuR: [0.6, 0.45], hige: [0, 0.3], neko: [0, 0.36], mayu: [0, -0.34], heno: [0, -0.38], guru: [0, -0.42], hoshi: [0, -0.66], hanamaru: [0, -0.66], ago: [0, 0.78], yagi: [0, 0.88] };
   function strokePoly(c, p) { c.beginPath(); c.moveTo(p[0], p[1]); for (var i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke(); }
   // 墨の線。うすい白のふちを付けて、どんな色の顔でも見えるようにする
   function inkStrokes(c, strokes, w) {
@@ -215,7 +215,8 @@
       c.fillStyle = '#d8281e'; ell(c, 0, 0, 0.98, 0.94); c.fill();
       c.fillStyle = 'rgba(0,0,0,.14)'; c.beginPath(); c.ellipse(0, 0, 0.98, 0.94, 0, 0.2, PI - 0.2); c.fill();
       c.fillStyle = '#ffd24a'; circ(c, -0.4, -0.2, 0.27); c.fill(); circ(c, 0.4, -0.2, 0.27); c.fill();
-      c.fillStyle = INK; circ(c, -0.4, -0.18, ex === 'sad' ? 0.07 : 0.13); c.fill(); circ(c, 0.4, -0.18, ex === 'sad' ? 0.07 : 0.13); c.fill();
+      if (ex === 'ko') { c.strokeStyle = INK; c.lineWidth = 0.09; c.lineCap = 'round'; for (i = -1; i <= 1; i += 2) { c.beginPath(); c.moveTo(i * 0.4 - 0.13, -0.31); c.lineTo(i * 0.4 + 0.13, -0.07); c.moveTo(i * 0.4 + 0.13, -0.31); c.lineTo(i * 0.4 - 0.13, -0.07); c.stroke(); } }
+      else { c.fillStyle = INK; circ(c, -0.4, -0.18, ex === 'sad' ? 0.07 : ex === 'wow' ? 0.17 : 0.13); c.fill(); circ(c, 0.4, -0.18, ex === 'sad' ? 0.07 : ex === 'wow' ? 0.17 : 0.13); c.fill(); }
       c.strokeStyle = INK; c.lineWidth = 0.14; c.lineCap = 'round'; c.beginPath(); c.moveTo(-0.75, -0.6); c.lineTo(-0.14, -0.4); c.moveTo(0.75, -0.6); c.lineTo(0.14, -0.4); c.stroke();
       c.fillStyle = '#ffd24a'; ell(c, 0, 0.08, 0.16, 0.11); c.fill();
       var op = ex === 'joy' ? 0.3 : ex === 'hit' ? 0.36 : 0.2;
@@ -240,7 +241,7 @@
       g = c.createRadialGradient(-0.3, -0.35, 0.1, 0, 0, 1); g.addColorStop(0, '#fff3a8'); g.addColorStop(1, '#ffb42a');
       c.fillStyle = g; circ(c, 0, 0, 0.98); c.fill();
       c.strokeStyle = '#8a3a10'; c.lineWidth = 0.075; c.lineCap = 'round';
-      if (ex === 'sad') { eyes(c, 'sad', 0.36, -0.04, 0.1); } else if (ex === 'hit' || ex === 'wow') { eyes(c, ex, 0.36, -0.04, 0.1); }
+      if (ex === 'sad') { eyes(c, 'sad', 0.36, -0.04, 0.1); } else if (ex === 'hit' || ex === 'wow' || ex === 'ko') { eyes(c, ex, 0.36, -0.04, 0.1); }
       else { c.beginPath(); c.arc(-0.36, -0.08, 0.15, PI * 0.1, PI * 0.9); c.stroke(); c.beginPath(); c.arc(0.36, -0.08, 0.15, PI * 0.1, PI * 0.9); c.stroke(); }
       c.strokeStyle = '#8a3a10'; c.lineWidth = 0.06; c.beginPath(); c.moveTo(-0.55, -0.34); c.quadraticCurveTo(-0.36, -0.46, -0.18, -0.34); c.moveTo(0.55, -0.34); c.quadraticCurveTo(0.36, -0.46, 0.18, -0.34); c.stroke();
       cheeks(c, 'rgba(255,80,60,.5)', 0.6, 0.28); mouth(c, ex === 'n' ? 'n' : ex, 0.44);

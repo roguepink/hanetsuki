@@ -104,7 +104,7 @@
     var o = D.OPP[i], p = ST.cur(), hk = hkOn(p), st = (hk ? p.stars2 : p.stars)[o.id] || [];
     UI.preI = i; ensureMode(p);
     function goal(v, t) { return '<div class="goal' + (v && hk ? ' ok hk' : v === 2 ? ' ok g' : v ? ' ok s' : '') + '"><i>★</i>' + t + '</div>'; }   // 本気の星は 紅の1色
-    var wk = o.ai.weak ? '<p class="weak">にがて: <b>' + ((o.weakOpen || weakSeen(o.id)) ? '画面の' + (o.ai.weak === 'L' ? '左' : '右') + '</b>(そこへ打つと ミスしやすい)' : '?</b>(左右に打って さがそう)') + '</p>' : '';
+    var wk = o.ai.weak ? '<p class="weak">にがて: <b>' + ((o.weakOpen || weakSeen(o.id)) ? '画面の' + (o.ai.weak === 'L' ? '左' : '右') + '</b> そこへ打つと ミスしやすい' : '?</b> 左右に打って さがそう') + '</p>' : '';
     var m = modal('<h3 class="preh"><small>' + (hk ? '本気の番付・' : '') + D.RANKS[i] + '</small>' + esc(o.name) + '</h3><div class="vsface"><span data-draw="opp" data-id="' + o.id + '" data-s="84"' + (hk ? ' data-hk="1"' : '') + '></span><div><p' + (hk ? ' class="ka"' : '') + ' style="font-weight:800;margin:0">' + (hk ? '「' + esc(D.SERIFU[o.id].honki) + '」' : esc(o.kuse)) + '</p><p class="note" style="margin:4px 0 0">' + (hk ? '前より 正確で 足も速い。長いラリーでは 攻めこんでくる' : esc(o.hint)) + '</p>' + wk + '</div></div>' +
       '<div style="margin-top:6px">' + goal(st[0], '勝つ') + goal(st[1], goalText(o.goal)) + goal(st[2], '墨なしで勝つ(完全勝利)') + '</div>' +
       '<p class="note center" style="margin:8px 0 4px">' + esc(p.name) + ' の あそびかた' + (hk ? '' : '(「ふつう」で取ると 星が<b style="color:#b8861a">金色</b>)') + '</p>' + modeSeg(p) +
@@ -403,7 +403,7 @@
       '<div class="tabs">' + tab('week', '今週') + tab('daily', '一番勝負') + tab('nuki', '何人抜き') + tab('ladder', '番付') + '</div><div class="scroll">' +
       list.map(function (p, i) {
         var wk = ST.weekOf(p), champ = UI.famTab === 'week' && S.lastWeek && S.lastWeek.id === p.id ? '<i class="champ" title="先週の1位">先週1位</i>' : '';
-        var v = UI.famTab === 'week' ? wk.w + '勝<small>' + (wk.b ? '最高 ' + wk.b + '点' : '一番勝負 まだ') + '</small>' : UI.famTab === 'daily' ? (p.daily[key] ? p.daily[key].score + '点' : 'まだ') : UI.famTab === 'nuki' ? (p.nuki ? p.nuki.n + '人抜き<small>' + p.nuki.score + '点</small>' : 'まだ') : '★' + ST.starsOf(p), tr = ST.topRank(p);
+        var v = UI.famTab === 'week' ? wk.w + '勝<small>' + (wk.b ? '最高 ' + wk.b + '点' : '点数 まだ') + '</small>' : UI.famTab === 'daily' ? (p.daily[key] ? p.daily[key].score + '点' : 'まだ') : UI.famTab === 'nuki' ? (p.nuki ? p.nuki.n + '人抜き<small>' + p.nuki.score + '点</small>' : 'まだ') : '★' + ST.starsOf(p), tr = ST.topRank(p);
         return '<div class="rankrow' + (p.id === S.cur ? ' on' : '') + '"><span class="no">' + (i + 1) + '</span><span data-draw="pface" data-id="' + p.id + '" data-s="44"></span><span class="nm">' + esc(p.name) + '<small>' + (UI.famTab === 'week' ? (champ || (p.easy === false ? 'ふつう' : 'やさしい')) : UI.famTab === 'ladder' ? (tr >= 0 ? D.RANKS[tr] + ' まで・金★' + ST.goldOf(p) : 'これから') : UI.famTab === 'nuki' ? (p.nuki ? (p.nuki.easy ? 'やさしい' : 'ふつう') : '') : (p.easy === false ? 'ふつう' : 'やさしい')) + '</small></span><span class="val">' + v + '</span><button type="button" class="ed" data-act="editPlayer" data-id="' + p.id + '">変更</button></div>';
       }).join('') +
       '<button type="button" class="btn white" data-act="addPlayer" style="width:100%;margin-top:6px">+ 遊ぶ人を足す</button><p class="note">' + (UI.famTab === 'week' ? '「今週」は 月曜に 新しくなります。番付と一番勝負の 勝ち数で ならびます(同じなら 一番勝負の最高点)。' : '「一番勝負」は きょうの点数。「変更」で 名前・顔を変えられます。') + '</p></div>';
@@ -413,7 +413,7 @@
     var p = id ? byId(id) : null, face = p ? p.face : D.FACES[S.players.length % D.FACES.length].id;
     UI.edit = { id: id, face: face };
     var m = modal('<h3>' + (p ? '名前と顔を 変える' : '遊ぶ人を 足す') + '</h3><input class="name" id="nameIn" maxlength="6" placeholder="なまえ(6文字まで)" value="' + esc(p ? p.name : '') + '">' +
-      '<p class="note">顔を えらぶ</p><div class="faces" id="faceGrid">' + D.FACES.map(function (f) { return '<button type="button" data-act="editFace" data-id="' + f.id + '" class="' + (f.id === face ? 'on' : '') + '"><span data-draw="face" data-id="' + f.id + '" data-s="40"></span>' + f.name + '</button>'; }).join('') + '</div>' +
+      '<p class="note">顔を えらぶ</p><div class="faces" id="faceGrid">' + D.FACES.map(function (f) { return '<button type="button" data-act="editFace" data-id="' + f.id + '" class="' + (f.id === face ? 'on' : '') + '"><span data-draw="face" data-id="' + f.id + '" data-s="52"></span>' + f.name + '</button>'; }).join('') + '</div>' +
       '<button type="button" class="btn red" data-act="savePlayer">きめる</button>' + (p && S.players.length > 1 ? '<button type="button" class="btn white sm" data-act="delPlayer">この人を 消す</button>' : ''), true);
     fill(m);
   };
@@ -485,7 +485,7 @@
     var v = UI.vs;
     G.idleBg = v.bg;
     function half(id, cls, label) {
-      return '<div class="half ' + cls + '"><h3>' + label + '</h3><div class="faces">' + D.FACES.map(function (f) { return '<button type="button" data-act="vsFace" data-side="' + id + '" data-id="' + f.id + '" class="' + (v[id].face === f.id ? 'on' : '') + '"><span data-draw="face" data-id="' + f.id + '" data-s="34"></span>' + f.name + '</button>'; }).join('') + '</div>' +
+      return '<div class="half ' + cls + '"><h3>' + label + '</h3><div class="faces">' + D.FACES.map(function (f) { return '<button type="button" data-act="vsFace" data-side="' + id + '" data-id="' + f.id + '" class="' + (v[id].face === f.id ? 'on' : '') + '"><span data-draw="face" data-id="' + f.id + '" data-s="40"></span>' + f.name + '</button>'; }).join('') + '</div>' +
         '<div class="seg"><button type="button" data-act="vsEasy" data-side="' + id + '" data-v="1" class="' + (v[id].easy ? 'on' : '') + '">やさしい</button><button type="button" data-act="vsEasy" data-side="' + id + '" data-v="0" class="' + (!v[id].easy ? 'on' : '') + '">ふつう(きびしめ)</button></div></div>';
     }
     var r = put('', 'vs paper');

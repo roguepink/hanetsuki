@@ -176,7 +176,7 @@
         if (ev.type === 'special') {
           G.cine = { side: ev.side, t: 0, max: 0.75 }; G.freeze = 0.75; snd('special'); G.tsT = 0.5;
           // 「必殺!!」の字は 顔にかぶらない所(コートのまん中寄り)に大きく
-          pop('必殺!!', W / 2, m.twoP ? (ev.side === 'A' ? H * 0.61 : H * 0.39) : H * 0.285, {   // ひとりの時は 相手の頭の上(相手も自分も かくさない)
+          pop('必殺!!', W / 2, m.twoP ? (ev.side === 'A' ? H * 0.63 : H * 0.37) : H * 0.285, {   // ひとりの時は 相手の頭の上(相手も自分も かくさない)
           col: '#ffd24a', size: 46, max: 1.2, rot: rot });
           // ねらいの ひとことは「必殺!!」が消えてから 同じ場所に(大きい字は 1つずつ)
           if (ev.aim && s.human && !G.demo && ev.aim !== 'ok') pop(ev.aim === 'good' ? 'ねらいどおり! がらあき' : ev.aim === 'mid' ? 'まん中は 返されやすい' : '相手の正面… 返されやすい', W / 2, m.twoP ? (ev.side === 'A' ? H * 0.61 : H * 0.39) : H * 0.285, { key: 'aim', rot: rot, delay: 1.15, col: ev.aim === 'good' ? '#9affc8' : '#ffb0b0', size: 20, max: 1.2 });
@@ -523,8 +523,8 @@
 
   /* 必殺のカットイン: 「必殺!!」の字の高さに ななめの帯が入り、打つ人の きりっとした顔が 横からすべりこむ */
   function cutIn(c, s, k) {
-    var m = G.m, rot = (m.twoP && c.side === 'B') ? PI : 0, cy = m.twoP ? (c.side === 'A' ? H * 0.61 : H * 0.39) : H * 0.285;
-    var kin = clamp(k / 0.16, 0, 1), kout = clamp((1 - k) / 0.14, 0, 1), o = 1 - (1 - kin) * (1 - kin), hh = 46 * o * kout, r = Math.min(38, W * 0.1), fx = -W / 2 + Math.max(r + 12, W * 0.15), g, i, sx;
+    var m = G.m, rot = (m.twoP && c.side === 'B') ? PI : 0, cy = m.twoP ? (c.side === 'A' ? H * 0.63 : H * 0.37) : H * 0.285;
+    var kin = clamp(k / 0.16, 0, 1), kout = clamp((1 - k) / 0.14, 0, 1), o = 1 - (1 - kin) * (1 - kin), hh = 46 * o * kout, r = Math.min(38, W * 0.1), fx = -W / 2 + Math.max(r * 1.2 + 12, W * 0.16), g, i, sx;
     if (hh < 1) return;
     ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(rot); ctx.globalAlpha = kout;
     g = ctx.createLinearGradient(0, -hh, 0, hh); g.addColorStop(0, 'rgba(120,14,30,.92)'); g.addColorStop(0.5, 'rgba(60,6,24,.9)'); g.addColorStop(1, 'rgba(120,14,30,.92)');
@@ -649,7 +649,7 @@
         ctx.scale(q, q); text(p.text, 0, -4, 40, p.col, { lw: 8, min: true }); if (p.sub) text(p.sub, 0, 32, m.twoP ? 21 : 15, '#fff', { lw: 3 }); ctx.restore();
       });
     }
-    if (G.tip && m.phase !== 'point' && m.phase !== 'end') { p = G.tip; ln = p.text.split('\n'); ctx.save(); ctx.globalAlpha = clamp(p.t / 0.2, 0, 1) * clamp((p.max - p.t) / 0.3, 0, 1); ctx.font = '800 15px ' + FONT;
+    if (G.tip && m.phase !== 'point' && m.phase !== 'end' && !G.cine) { p = G.tip; ln = p.text.split('\n'); ctx.save(); ctx.globalAlpha = clamp(p.t / 0.2, 0, 1) * clamp((p.max - p.t) / 0.3, 0, 1); ctx.font = '800 15px ' + FONT;
       q = 0; for (i = 0; i < ln.length; i++) q = Math.max(q, ctx.measureText(ln[i]).width); q = Math.min(W - 12, q + 28);
       ctx.fillStyle = 'rgba(255,248,234,.96)'; rrect(W / 2 - q / 2, 116 + safeT - 11 - ln.length * 10, q, ln.length * 20 + 14, 14); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#c8281e'; ctx.stroke();
       ctx.fillStyle = '#3a1a14'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; for (i = 0; i < ln.length; i++) ctx.fillText(ln[i], W / 2, 116 + safeT + (i - (ln.length - 1) / 2) * 20 + 0.5, W - 24); ctx.restore(); }

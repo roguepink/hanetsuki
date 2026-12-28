@@ -32,7 +32,7 @@
     { id: 'hana', name: 'はなちゃん', bg: 'jinja', kuse: 'はじめたばかり。ゆっくり のんびり', hint: 'まずは タイミングよく タップ!',
       face: { style: 'girl', skin: '#ffe0c2', hair: '#4a2a18', ribbon: '#ff5a7a' }, kimono: 'k_ume', paddle: 'p_ume1', hane: 'h0',
       ai: { sig: 118, spd: 0.75, acc: 0.2, gauge: 0.2, kara: [0.2, 0.3, 0.06, 4, [600, 0.5, 1]], renda: 0.88 }, goal: { k: 'perfect', n: 3 } },
-    { id: 'tako', name: 'たこあげ太郎', bg: 'dote', kuse: '空ばかり見ている。左がにがて', hint: '画面の左をねらうと ミスしやすい',
+    { id: 'tako', name: 'たこあげ太郎', bg: 'dote', kuse: '空ばかり見ている。左がにがて', hint: 'ねらって打つ 練習に ぴったり',
       face: { style: 'boy', skin: '#f7c99a', hair: '#1e1410', hachimaki: '#ffffff' }, kimono: 'k_shima', paddle: 'p_tako1', hane: 'h1',
       ai: { sig: 108, spd: 0.8, acc: 0.3, weak: 'L', gauge: 0.25, kara: [0.2, 0.3, 0.06, 4, [600, 0.5, 1]], renda: 0.8 }, weakOpen: true, goal: { k: 'rally', n: 8 } },
     { id: 'mochi', name: 'もちつき親方', bg: 'jinja', kuse: '強打が大好き。でも足がおそい', hint: '左右にふると 追いつけない',
