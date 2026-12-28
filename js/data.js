@@ -9,12 +9,12 @@
   /* ── 遊ぶ人の顔(8種) ── */
   D.FACES = [
     { id: 'boy', name: 'こども', style: 'boy', skin: '#ffd9b5', hair: '#2b1b12' },
-    { id: 'girl', name: 'おんなのこ', style: 'girl', skin: '#ffe0c2', hair: '#3a2216' },
+    { id: 'girl', name: '女の子', style: 'girl', skin: '#ffe0c2', hair: '#3a2216' },
     { id: 'dad', name: 'お父さん', style: 'dad', skin: '#f6cfa4', hair: '#231a16' },
     { id: 'mom', name: 'お母さん', style: 'mom', skin: '#ffe2c8', hair: '#2a1a14' },
-    { id: 'jii', name: 'おじいちゃん', style: 'jii', skin: '#f3cfa8', hair: '#f4f4f0' },
-    { id: 'baa', name: 'おばあちゃん', style: 'baa', skin: '#fbdcc0', hair: '#e9e6e0' },
-    { id: 'baby', name: 'あかちゃん', style: 'baby', skin: '#ffe6d0', hair: '#5a3a22' },
+    { id: 'jii', name: 'じいじ', style: 'jii', skin: '#f3cfa8', hair: '#f4f4f0' },
+    { id: 'baa', name: 'ばあば', style: 'baa', skin: '#fbdcc0', hair: '#e9e6e0' },
+    { id: 'baby', name: '赤ちゃん', style: 'baby', skin: '#ffe6d0', hair: '#5a3a22' },
     { id: 'sheep', name: 'ひつじ', style: 'sheep', skin: '#fff3e4', hair: '#fffdf6' }
   ];
 
@@ -24,53 +24,56 @@
   /* ── 相手(15人)。数字ではなく「くせ」で個性を出す ──
      sig: タイミングのばらつき(ミリ秒。小さいほど上手) / spd: 足の速さ / acc: 遠くをねらう確率
      weak: 苦手な側('L'=画面の左 'R'=右) / smash・lob・curve・clone・wind・drop・feint: その球を打つ確率
-     gauge: 必殺ゲージのたまりやすさ / spMax: 必殺は1試合にこの回数まで / band: 勝っていると ゆだんし、負けていると 本気になる度合い / goal: 星2つめの目標 */
+     weakK: 苦手な側での くずれやすさ(なければ 1.9倍) / weakOpen: 苦手な側を はじめから見せる
+     gauge: 必殺ゲージのたまりやすさ / spMax: 必殺は1試合にこの回数まで / spSig: 必殺を返すうまさ(小さいほど うまい)
+     band: 勝っていると 少しゆだんする度合い(タイミングの鋭さは 0.7倍〜) / honki: 負けていると 本気になる度合い(ねらい・強打・必殺・足・速い球への強さ)
+     focus: こちらの「かんぺき」が続くと 集中する度合い / goal: 星2つめの目標 */
   D.OPP = [
     { id: 'hana', name: 'はなちゃん', bg: 'jinja', kuse: 'はじめたばかり。ゆっくり のんびり', hint: 'まずは タイミングよく タップ!',
       face: { style: 'girl', skin: '#ffe0c2', hair: '#4a2a18', ribbon: '#ff5a7a' }, kimono: 'k_ume', paddle: 'p_ume1', hane: 'h0',
       ai: { sig: 118, spd: 0.75, acc: 0.2, gauge: 0.2 }, goal: { k: 'perfect', n: 3 } },
     { id: 'tako', name: 'たこあげ太郎', bg: 'dote', kuse: '空ばかり見ている。左がにがて', hint: '画面の左をねらうと ミスしやすい',
       face: { style: 'boy', skin: '#f7c99a', hair: '#1e1410', hachimaki: '#ffffff' }, kimono: 'k_shima', paddle: 'p_tako1', hane: 'h1',
-      ai: { sig: 108, spd: 0.8, acc: 0.3, weak: 'L', gauge: 0.25 }, goal: { k: 'rally', n: 8 } },
+      ai: { sig: 108, spd: 0.8, acc: 0.3, weak: 'L', gauge: 0.25 }, weakOpen: true, goal: { k: 'rally', n: 8 } },
     { id: 'mochi', name: 'もちつき親方', bg: 'jinja', kuse: '強打が大好き。でも足がおそい', hint: '左右にふると 追いつけない',
       face: { style: 'dad', skin: '#eebd8e', hair: '#1a1210', hachimaki: '#e23b3b', brow: 2 }, kimono: 'k_koushi', paddle: 'p_fuji1', hane: 'h2',
       ai: { sig: 98, spd: 0.52, acc: 0.3, smash: 0.4, gauge: 0.3 }, goal: { k: 'keep', n: 2 } },
     { id: 'otedama', name: 'おてだま ばあちゃん', bg: 'yuki', kuse: '高く上げて じらしてくる', hint: '高い球は よく見て、落ちてきたら タップ',
       face: { style: 'baa', skin: '#fbdcc0', hair: '#dcd8d2' }, kimono: 'k_kanoko', paddle: 'p_tsuru1', hane: 'h3',
-      ai: { sig: 90, spd: 0.7, acc: 0.4, lob: 0.45, gauge: 0.3 }, goal: { k: 'perfect', n: 6 } },
+      ai: { sig: 88, spd: 0.7, acc: 0.4, lob: 0.45, gauge: 0.3, weak: 'R', weakK: 1.4 }, goal: { k: 'perfect', n: 6 } },
     { id: 'shishi', name: '獅子舞 ししまる', boss: true, bg: 'ennichi', kuse: '【ボス】かみつき強打と、だましの ゆる球', hint: '強打のかまえでも、ゆるい球のときがある',
       face: { style: 'shishi' }, kimono: 'k_karakusa', paddle: 'p_kin1', hane: 'h4',
       ai: { sig: 80, spd: 0.8, acc: 0.45, smash: 0.35, feint: 0.25, gauge: 0.45 }, goal: { k: 'special', n: 1 } },
     { id: 'kururi', name: 'こま名人 くるり', bg: 'ennichi', kuse: 'くるっと曲がる魔球', hint: '魔球は とちゅうで向きが変わる。あわてず タップ',
       face: { style: 'boy', skin: '#ffd2a6', hair: '#3b2a55', topknot: true }, kimono: 'k_mizutama', paddle: 'p_koma1', hane: 'h5',
-      ai: { sig: 76, spd: 0.85, acc: 0.5, curve: 0.3, gauge: 0.45 }, goal: { k: 'rally', n: 12 } },
+      ai: { sig: 74, spd: 0.85, acc: 0.5, curve: 0.3, gauge: 0.45, weak: 'L', weakK: 1.4 }, goal: { k: 'rally', n: 12 } },
     { id: 'sensei', name: '書き初め先生', bg: 'jinja', kuse: 'ねらいが正確。左右にふってくる', hint: 'かんぺきで打ち返せば 相手もくずれる',
       face: { style: 'jii', skin: '#f0caa2', hair: '#e8e8e8', glasses: true }, kimono: 'k_muji2', paddle: 'p_matsu1', hane: 'h6',
       ai: { sig: 69, spd: 0.9, acc: 0.9, gauge: 0.5 }, goal: { k: 'perfect', n: 10 } },
     { id: 'kage', name: '忍者 かげまる', bg: 'take', kuse: '羽根が3つに分身(本物は1つ)', hint: '本物だけ 地面に影がある',
       face: { style: 'ninja', skin: '#f2c9a0', hair: '#22283a' }, kimono: 'k_yagasuri', paddle: 'p_nami2', hane: 'h7',
-      ai: { sig: 66, spd: 1.0, acc: 0.55, clone: 0.45, gauge: 0.5 }, goal: { k: 'keep', n: 2 } },
+      ai: { sig: 64.5, spd: 1.0, acc: 0.55, clone: 0.45, gauge: 0.5, weak: 'R', weakK: 1.4 }, goal: { k: 'keep', n: 2 } },
     { id: 'yuki', name: '雪だるま名人 ゆきまる', boss: true, bg: 'yuki', kuse: '【ボス】ふぶきを呼んで、羽根を流す', hint: '風の向きに 羽根が流れる。高い球にも注意',
       face: { style: 'yukidaruma' }, kimono: 'k_yukiwa', paddle: 'p_usagi1', hane: 'h8',
       ai: { sig: 63, spd: 0.7, acc: 0.6, wind: 0.5, lob: 0.2, gauge: 0.55 }, goal: { k: 'rally', n: 15 } },
     { id: 'karuta', name: 'かるた女王 さくや', bg: 'ennichi', kuse: '反応がはやい。ラリーが続くほど強い', hint: '長引かせず、強打と必殺で決めよう',
       face: { style: 'mom', skin: '#ffe4cc', hair: '#1c1420', kanzashi: '#ffd24a' }, kimono: 'k_seigaiha', paddle: 'p_ougi1', hane: 'h9',
-      ai: { sig: 68, spd: 1.05, acc: 0.5, smash: 0.15, tough: 1, gauge: 0.5 }, goal: { k: 'special', n: 1 } },
+      ai: { sig: 62, spd: 1.05, acc: 0.5, smash: 0.15, tough: 1, gauge: 0.5, weak: 'L', weakK: 1.15 }, goal: { k: 'special', n: 1 } },
     { id: 'futa', name: '風の子 ふうた', bg: 'dote', kuse: '風を呼ぶうえに、魔球も打つ', hint: '風と魔球。ねらいの丸をよく見て',
       face: { style: 'boy', skin: '#f9d0a4', hair: '#2d6a6a', hachimaki: '#5ad1d1' }, kimono: 'k_asanoha', paddle: 'p_tako2', hane: 'h10',
-      ai: { sig: 62, spd: 1.0, acc: 0.6, wind: 0.35, curve: 0.3, gauge: 0.6 }, goal: { k: 'perfect', n: 14 } },
+      ai: { sig: 58.5, spd: 1.0, acc: 0.6, wind: 0.35, curve: 0.3, gauge: 0.6, weak: 'R', weakK: 1.2 }, goal: { k: 'perfect', n: 14 } },
     { id: 'fuku', name: '福の神 ふくふく', bg: 'ennichi', kuse: '必殺ゲージが すぐたまる', hint: '必殺は「かんぺき」でだけ打ち返せる',
       face: { style: 'fuku' }, kimono: 'k_kin', paddle: 'p_tai1', hane: 'h11',
-      ai: { sig: 56, spd: 0.9, acc: 0.6, lob: 0.15, smash: 0.2, gauge: 1.7, spMax: 5 }, goal: { k: 'spreturn', n: 1 } },
+      ai: { sig: 54.5, spd: 0.9, acc: 0.6, lob: 0.2, smash: 0.2, gauge: 1.7, spMax: 5 }, goal: { k: 'spreturn', n: 1 } },
     { id: 'rival', name: '影の羽子板師 くろがね', bg: 'yuki', kuse: '分身・魔球・強打。なんでも打つ', hint: 'かまえを見て、次の球を読もう',
       face: { style: 'dad', skin: '#e9c39a', hair: '#15151c', eyepatch: true, brow: 2 }, kimono: 'k_ichimatsu2', paddle: 'p_daruma2', hane: 'h7',
-      ai: { sig: 58, spd: 1.0, acc: 0.6, clone: 0.22, curve: 0.22, smash: 0.25, gauge: 0.7 }, goal: { k: 'keep', n: 2 } },
+      ai: { sig: 51.5, spd: 1.0, acc: 0.6, clone: 0.22, curve: 0.22, smash: 0.25, gauge: 0.7, weak: 'L', weakK: 1.2 }, goal: { k: 'keep', n: 2 } },
     { id: 'hinode', name: '初日の出の神さま', boss: true, bg: 'fuji', kuse: '【横綱】すべての球と、まばゆい必殺', hint: 'こちらが勝っていると 本気を出してくる。落ちついて、1球ずつ',
       face: { style: 'hinode' }, kimono: 'k_kin2', paddle: 'p_hinode2', hane: 'h4',
-      ai: { sig: 45, spd: 1.2, acc: 0.53, clone: 0.15, curve: 0.2, smash: 0.25, lob: 0.12, wind: 0.15, gauge: 0.9, band: 0.55, spMax: 4 }, goal: { k: 'rally', n: 20 } },
+      ai: { sig: 63, spd: 1.2, acc: 0.53, clone: 0.15, curve: 0.2, smash: 0.25, lob: 0.12, wind: 0.15, gauge: 1.3, band: 0.3, honki: 2, focus: 2, spSig: 0.4, spMax: 5 }, goal: { k: 'rally', n: 20 } },
     { id: 'moko', name: '干支のひつじ もこ', secret: true, bg: 'fuji', kuse: '【ひみつ】ふわふわ浮いて、ストンと落ちる', hint: 'ふわふわ球は 落ちはじめが勝負',
       face: { style: 'sheep', skin: '#fff3e4', hair: '#fffdf6' }, kimono: 'k_ume2', paddle: 'p_hitsuji1', hane: 'h3',
-      ai: { sig: 46, spd: 1.1, acc: 0.72, drop: 0.35, lob: 0.05, smash: 0.15, gauge: 0.8, band: 0.45, spMax: 4 }, goal: { k: 'perfect', n: 20 } }
+      ai: { sig: 52, spd: 1.1, acc: 0.72, drop: 0.35, lob: 0.05, smash: 0.15, gauge: 0.8, band: 0.3, honki: 1, focus: 1, spMax: 4 }, goal: { k: 'perfect', n: 20 } }
   ];
 
   /* ── 羽子板の絵柄(32種)。絵の種類 m × 色 ── */
@@ -140,8 +143,8 @@
   /* ── スタンプ帳(40個)。t(s, m) が true になったら押される。s=これまでの記録 m=今の試合(無いときもある) ── */
   D.STAMPS = [
     { id: 'win1', name: 'はじめての一勝', d: '試合に1回 勝つ', t: function (s) { return s.wins >= 1; } },
-    { id: 'win10', name: '十勝', d: '合わせて10回 勝つ', t: function (s) { return s.wins >= 10; } },
-    { id: 'win30', name: '三十勝', d: '合わせて30回 勝つ', t: function (s) { return s.wins >= 30; } },
+    { id: 'win10', name: '十勝', d: '番付・一番勝負で 合わせて10回 勝つ', t: function (s) { return s.wins >= 10; } },
+    { id: 'win30', name: '三十勝', d: '番付・一番勝負で 合わせて30回 勝つ', t: function (s) { return s.wins >= 30; } },
     { id: 'pf10', name: 'かんぺき十', d: 'かんぺきを 合わせて10回', t: function (s) { return s.perfects >= 10; } },
     { id: 'pf100', name: 'かんぺき百', d: 'かんぺきを 合わせて100回', t: function (s) { return s.perfects >= 100; } },
     { id: 'pf500', name: 'かんぺき五百', d: 'かんぺきを 合わせて500回', t: function (s) { return s.perfects >= 500; } },
@@ -163,7 +166,10 @@
     { id: 'gold5', name: '金の星 五つ', d: '「ふつう」で 金の星を5こ', t: function (s) { return s.gold >= 5; } },
     { id: 'gold20', name: '金の星 二十', d: '「ふつう」で 金の星を20こ', t: function (s) { return s.gold >= 20; } },
     { id: 'nuki3', name: '三人抜き', d: '何人抜きで 3人 抜く', t: function (s) { return s.nuki >= 3; } },
+    { id: 'nuki5', name: '五人抜き', d: '何人抜きで 5人 抜く', t: function (s) { return s.nuki >= 5; } },
     { id: 'nuki7', name: '七人抜き', d: '何人抜きで 7人 抜く', t: function (s) { return s.nuki >= 7; } },
+    { id: 'nuki10', name: '十人抜き', d: '何人抜きで 10人 抜く', t: function (s) { return s.nuki >= 10; } },
+    { id: 'nuki15', name: '十五人抜き', d: '何人抜きで 15人(ひとまわり)抜く', t: function (s) { return s.nuki >= 15; } },
     { id: 'day1', name: '一番勝負', d: '今日の一番勝負に 挑戦する', t: function (s) { return s.dailyDays >= 1; } },
     { id: 'day3', name: '三日つづけた', d: '一番勝負を 3日ぶん遊ぶ', t: function (s) { return s.dailyDays >= 3; } },
     { id: 'day7', name: '七日つづけた', d: '一番勝負を 7日ぶん遊ぶ', t: function (s) { return s.dailyDays >= 7; } },

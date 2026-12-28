@@ -25,7 +25,8 @@
     opp: function (n) { var o = UI.oppById(n.getAttribute('data-id')); return A.faceCanvas(o.face, +n.getAttribute('data-s') || 44); },
     icon: function (n) { var k = n.getAttribute('data-k'), list = k === 'paddle' ? D.PADDLES : k === 'hane' ? D.HANE : D.KIMONO; return A.icon(k, D.find(list, n.getAttribute('data-id')), +n.getAttribute('data-s') || 64); },
     bg: function (n) { return window.BG.thumb(n.getAttribute('data-id'), +n.getAttribute('data-w') || 120, +n.getAttribute('data-h') || 100); },
-    me: function (n) { return meCanvas(ST.cur(), +n.getAttribute('data-s') || 110); }
+    me: function (n) { return meCanvas(ST.cur(), +n.getAttribute('data-s') || 110); },
+    album: function (n) { var a = S.album[+n.getAttribute('data-i')]; return A.faceCanvas(D.find(D.FACES, a.face), +n.getAttribute('data-s') || 96, 'sad', { sumi: a.sumi, scribble: a.s }); }
   };
   function byId(id) { for (var i = 0; i < S.players.length; i++) if (S.players[i].id === id) return S.players[i]; return null; }
   function meCanvas(p, size) {
@@ -63,7 +64,7 @@
       '<div><div class="menu">' +
       '<button type="button" class="btn red" data-act="ladder"><i>番</i><span>勝ち抜き番付<small>ひとりで 15人に挑む</small></span></button>' +
       '<button type="button" class="btn" data-act="vs"><i>対</i><span>ふたりで対戦<small>1台を 向かい合って持つ</small></span></button>' +
-      '<button type="button" class="btn white" data-act="daily"><i>日</i><span>今日の一番勝負<small>点数で競う。何人抜きも ここ</small></span></button>' +
+      '<button type="button" class="btn white" data-act="daily"><i>日</i><span>今日の一番勝負<small>同じ相手で 点を競う・何人抜きも</small></span></button>' +
       '<button type="button" class="btn white" data-act="family"><i>家</i><span>家族の番付<small>この端末の 順位表</small></span></button>' +
       '</div><div class="foot">' +
       '<button type="button" class="btn white" data-act="pickWho"><span data-draw="pface" data-id="' + p.id + '" data-s="34"></span>' + esc(p.name) + '</button>' +
@@ -93,27 +94,32 @@
     var nx = r.querySelector('.ban.next'); if (nx && nx.scrollIntoView) { try { nx.scrollIntoView({ block: 'center' }); } catch (e) {} }
   };
   function modeSeg(p) {
-    return '<div class="seg"><button type="button" data-act="setEasy" data-v="1" class="' + (p.easy !== false ? 'on' : '') + '">やさしい<small>どこでもタップ・ゆっくり</small></button><button type="button" data-act="setEasy" data-v="0" class="' + (p.easy === false ? 'on' : '') + '">ふつう<small>左右をねらえる</small></button></div>';
+    return '<div class="seg"><button type="button" data-act="setEasy" data-v="1" class="' + (p.easy !== false ? 'on' : '') + '">やさしい<small>どこでもタップ</small></button><button type="button" data-act="setEasy" data-v="0" class="' + (p.easy === false ? 'on' : '') + '">ふつう<small>ねらえる・必殺を選ぶ</small></button></div>';
   }
   UI.pre = function (i) {
     var o = D.OPP[i], p = ST.cur(), st = p.stars[o.id] || [];
     UI.preI = i; ensureMode(p);
     function goal(v, t) { return '<div class="goal' + (v === 2 ? ' ok g' : v ? ' ok s' : '') + '"><i>★</i>' + t + '</div>'; }
-    var m = modal('<h3>' + D.RANKS[i] + '  ' + esc(o.name) + '</h3><div class="vsface"><span data-draw="opp" data-id="' + o.id + '" data-s="84"></span><div><p style="font-weight:800;margin:0">' + esc(o.kuse) + '</p><p class="note" style="margin:4px 0 0">' + esc(o.hint) + '</p></div></div>' +
+    var wk = o.ai.weak ? '<p class="weak">にがて: <b>' + ((o.weakOpen || weakSeen(o.id)) ? '画面の' + (o.ai.weak === 'L' ? '左' : '右') + '</b>(そこへ打つと ミスしやすい)' : '?</b>(左右に打って さがそう)') + '</p>' : '';
+    var m = modal('<h3 class="preh"><small>' + D.RANKS[i] + '</small>' + esc(o.name) + '</h3><div class="vsface"><span data-draw="opp" data-id="' + o.id + '" data-s="84"></span><div><p style="font-weight:800;margin:0">' + esc(o.kuse) + '</p><p class="note" style="margin:4px 0 0">' + esc(o.hint) + '</p>' + wk + '</div></div>' +
       '<div style="margin-top:6px">' + goal(st[0], '勝つ') + goal(st[1], goalText(o.goal)) + goal(st[2], '墨なしで勝つ(完全勝利)') + '</div>' +
       '<p class="note center" style="margin:8px 0 4px">' + esc(p.name) + ' の あそびかた(「ふつう」で取ると 星が<b style="color:#b8861a">金色</b>)</p>' + modeSeg(p) +
       '<button type="button" class="btn red" data-act="goLadder">勝負!</button>', true);
     fill(m);
   };
+  function weakSeen(id) { return !!(S.seen.weak && S.seen.weak[id]); }
   function sideA(p) { var o = { human: true, easy: p.easy !== false, look: ST.look(p), name: p.name }; if (Q.bot) o.bot = E.BOTS[Q.bot] || E.BOTS.average; return o; }
   function startMatch(o) {
     closeModal(); $ui.innerHTML = ''; UI.scr = 'match'; $toast.innerHTML = ''; $pause.classList.remove('hidden'); $pause.classList.toggle('mid', !!o.twoP);
+    o.spSeen = !!S.seen.sp; o.onSpTip = function () { S.seen.sp = 1; ST.save(); };
+    if (o.oppId) o.onWeak = function () { if (!S.seen.weak || typeof S.seen.weak !== 'object') S.seen.weak = {}; if (!S.seen.weak[o.oppId]) { S.seen.weak[o.oppId] = 1; ST.save(); } };
+    UI.scoreOpen = false;
     G.idleBg = null; G.start(o); bgm(o.boss ? 'boss' : 'match');
   }
   UI.goLadder = function (i) {
     var o = D.OPP[i], p = ST.cur();
     ensureMode(p);
-    startMatch({ mode: 'ladder', bg: o.bg, boss: !!o.boss, rank: D.RANKS[i], A: sideA(p), B: { human: false, ai: o.ai, look: ST.oppLook(o), name: o.name },
+    startMatch({ mode: 'ladder', oppId: o.id, bg: o.bg, boss: !!o.boss, rank: D.RANKS[i], A: sideA(p), B: { human: false, ai: o.ai, look: ST.oppLook(o), name: o.name },
       onDecide: function (r) { record('ladder', o, i, r, p); }, onEnd: function () { UI.result(); } });
   };
 
@@ -127,7 +133,7 @@
     if (nuki) {
       G.idleBg = 'jinja';
       rows = S.players.filter(function (q) { return q.nuki; }).sort(function (a, b) { return b.nuki.score - a.nuki.score; }).slice(0, 3);
-      h += '<div class="scroll"><div class="card"><h3>何人抜き</h3><p class="note" style="margin:0">番付の相手が、1人目から 次々に出てきます(だんだん 手ごわくなる)。<br>・相手は <b>墨3つ</b>で 交代<br>・自分の墨は <b>持ちこし</b>(1人抜くごとに 1つ消える)<br>・墨5つで おしまい。何人 抜けるかな?</p></div>' +
+      h += '<div class="scroll"><div class="card"><h3>何人抜き</h3><p class="note" style="margin:0">番付の相手が、1人目から 次々に出てきます(だんだん 手ごわくなる)。<br>・相手は <b>墨3つ</b>で 交代<br>・自分の墨は <b>持ちこし</b>(1人抜くごとに 1つ消える。' + E.NUKI.noHeal + '人抜いたあとは 消えない)<br>・' + E.NUKI.fastFrom + '人目からは 球も 速くなる<br>・墨5つで おしまい。何人 抜けるかな?</p></div>' +
         '<div class="card center"><h3>' + esc(p.name) + ' の 最高記録</h3><div class="big">' + (p.nuki ? p.nuki.n + '<small style="font-size:18px">人抜き</small> ' + p.nuki.score + '<small style="font-size:18px">点</small>' : '<small style="font-size:17px;color:#5a3a2a">まだ 遊んでいません</small>') + '</div>' +
         (rows.length > 1 ? '<p class="note">' + rows.map(function (q, i) { return (i + 1) + '位 ' + esc(q.name) + ' ' + q.nuki.n + '人・' + q.nuki.score + '点'; }).join(' / ') + '</p>' : '') +
         '<p class="note">点数 = 抜いた人数×1000 + 相手につけた墨×100 + かんぺきの割合。</p></div></div>' +
@@ -154,41 +160,38 @@
   };
 
   /* ───────── 何人抜き: 墨を持ちこしたまま、次々に出てくる相手を 何人抜けるか ───────── */
-  function nukiOpp(i) {   // 1人ごとに 相手のタイミングが7%ずつ鋭くなる(長引きすぎない)。15人を抜いたら もう1周
-    var o = D.OPP[i % D.OPP.length], ai = {}, k;
-    for (k in o.ai) ai[k] = o.ai[k];
-    ai.sig = o.ai.sig * Math.pow(0.93, i);
-    return { o: o, ai: ai };
-  }
-  UI.goNuki = function () { var p = ST.cur(); ensureMode(p); UI.nk = { p: p, i: 0, sumi: [], tot: { n: 0, sumi: 0, perfect: 0, hits: 0 } }; nukiNext(); };
+  UI.goNuki = function () { var p = ST.cur(); ensureMode(p); UI.nk = { p: p, i: 0, sumi: [], prev: p.nuki ? { n: p.nuki.n, score: p.nuki.score, easy: p.nuki.easy } : null, tot: { n: 0, sumi: 0, perfect: 0, hits: 0 } }; nukiNext(); };
   function nukiNext() {
-    var nk = UI.nk, p = nk.p, q = nukiOpp(nk.i), o = q.o, a = sideA(p);
+    var nk = UI.nk, p = nk.p, q = E.nukiOpp(nk.i, p.easy !== false), o = q.o, a = sideA(p);   // 相手の決まりは engine.js の nukiOpp(試しの道具と 同じもの)
     a.sumi0 = nk.sumi;
-    startMatch({ mode: 'nuki', bg: o.bg, boss: !!o.boss, rank: (nk.i + 1) + '人目', banner: (nk.i + 1) + '人目', bannerSub: o.name + '(墨3つで 交代)', noTip: nk.i > 0, introT: nk.i ? 1.3 : undefined, endT: 1.7,
+    startMatch({ mode: 'nuki', oppId: o.id, bg: o.bg, boss: !!o.boss, rank: (nk.i + 1) + '人目', banner: (nk.i + 1) + '人目', bannerSub: o.name + (q.ai.pace ? '(球が 速い!)' : '(墨3つで 交代)'), noTip: nk.i > 0, introT: nk.i ? 1.3 : undefined, endT: 1.7, rallyMin: q.rallyMin, rallyUp: q.rallyUp,
       A: a, B: { human: false, ai: q.ai, look: ST.oppLook(o), name: o.name, max: 3 },
-      onDecide: function (r) { nukiRecord(r, o); },
-      onEnd: function (r) { if (r.win) { nk.sumi = r.sumiA.slice(1); nk.i++; nukiNext(); } else UI.result(); } });
+      onDecide: function (r) { nukiRecord(r, o, q); },
+      onEnd: function (r) { if (r.win) { nk.sumi = q.heal ? r.sumiA.slice(1) : r.sumiA.slice(); nk.i++; nukiNext(); } else UI.result(); } });
   }
-  function nukiRecord(r, o) {   // 1人ごとに その場で記録(とちゅうで やめても、そこまでの記録は残る)
-    var nk = UI.nk, p = nk.p, st = S.stats, t = nk.tot, sc, bags = 0, stamps = [], best;
+  /* 1人ごとに その場で 仮の記録を残す(とちゅうで やめても、そこまでの記録は残る)。
+     「最高記録を ぬりかえた!」は、始める前の記録(nk.prev)と 最後の点数をくらべて決める。記録は 最後の点数で確定(札の点数と ずれない) */
+  function nukiRecord(r, o, q) {
+    var nk = UI.nk, p = nk.p, st = S.stats, t = nk.tot, sc, bags = 0, stamps = [], best, prev = nk.prev ? nk.prev.score : 0, rec;
     $pause.classList.add('hidden');
     t.sumi += r.oppSumi; t.perfect += r.perfect; t.hits += r.hits;
-    if (r.win) { t.n++; st.wins++; if (p.face === 'sheep') st.sheepWin++; if (p.easy === false) st.normalWin++; if (G.o) { G.o.endText = t.n + '人抜き!'; G.o.endSub = '次の相手へ!'; } }
+    if (r.win) { t.n++; st.nukiMax = Math.max(st.nukiMax || 0, t.n); if (G.o) { G.o.endText = t.n + '人抜き!'; G.o.endSub = (!q || q.heal) && r.mySumi > 0 ? '次へ! 墨が1つ 消える' : '次の相手へ!'; } }   // 何人抜きの勝ちは「勝ち数」には数えない
     st.perfects += r.perfect; st.maxRally = Math.max(st.maxRally, r.maxRally); st.maxStreak = Math.max(st.maxStreak, r.maxStreak); st.spFinish += r.spFinish; st.spReturn += r.spReturn;
     sc = E.nukiScore(t, p.easy !== false);
-    best = !p.nuki || sc.total > p.nuki.score;
-    if (best) p.nuki = { n: t.n, score: sc.total, easy: p.easy !== false };
-    if (!r.win) {
+    best = sc.total > prev;
+    rec = { n: t.n, score: sc.total, easy: p.easy !== false };
+    if (!r.win) {   // おしまい: 記録を確定
+      p.nuki = best ? rec : nk.prev;
       if (best && t.n > 0) bags++;
       stamps = ST.checkStamps(true); if (stamps.length) bags++;
       S.bags += bags;
-      UI.last = { mode: 'nuki', o: o, key: null, r: r, p: p, got: [0, 0, 0], newStars: 0, sc: sc, stamps: stamps, bags: bags, n: t.n, best: best && t.n > 0 };
-    }
+      UI.last = { mode: 'nuki', o: o, key: null, r: r, p: p, got: [0, 0, 0], newStars: 0, sc: sc, stamps: stamps, bags: bags, n: t.n, best: best && t.n > 0, first: !nk.prev, prev: prev };
+    } else if (best) p.nuki = rec;   // とちゅう: 仮の記録
     ST.save();
   }
   function challengeLink(key, score) { return 'https://' + D.URL + '/#c=' + key + '-' + score; }
   function lineUrl(txt, url) { return 'https://line.me/R/share?text=' + encodeURIComponent(txt + '\n' + url); }   // 文とアドレスだけ(名前は入れない)
-  function lineBtn(txt, url, label) { return '<a class="btn line" data-act="lineSent" href="' + esc(lineUrl(txt, url)) + '" target="_blank" rel="noopener">' + (label || 'LINE で送る') + '</a>'; }
+  function lineBtn(txt, url, label, cls) { return '<a class="btn line' + (cls ? ' ' + cls : '') + '" data-act="lineSent" href="' + esc(lineUrl(txt, url)) + '" target="_blank" rel="noopener">' + (label || 'LINE で送る') + '</a>'; }
   UI.sendChallenge = function (key) {
     var p = ST.cur(), d = p.daily[key]; if (!d) return;
     var url = challengeLink(key, d.score), txt = '「' + D.TITLE + '」' + ST.dateLabel(key) + 'の一番勝負で ' + d.score + '点! こえてみて';
@@ -209,7 +212,7 @@
   /* 勝負が決まった瞬間に 記録を残す(「勝負あり!」の間に やめても・アプリを閉じても、勝ち・星・福袋は消えない)。
      福袋は 1試合で 多くて2こ: 新しい星(何こ取っても1こ)・その日 初めての一番勝負・新しいスタンプ(何こ押しても1こ) */
   function record(mode, o, key, r, p) {
-    var st = S.stats, newStars = 0, got = [0, 0, 0], sc = null, rec, ok, i, bags = 0, stamps, lv = p.easy === false ? 2 : 1;
+    var st = S.stats, newStars = 0, got = [0, 0, 0], sc = null, rec, ok, i, bags = 0, stamps, lv = p.easy === false ? 2 : 1, chal = null;
     $pause.classList.add('hidden');
     if (r.win) { st.wins++; st.beat[o.id] = 1; if (r.mySumi === 0) st.flawless++; if (r.comeback) st.comeback++; if (p.face === 'sheep') st.sheepWin++; if (p.easy === false) st.normalWin++; }
     st.perfects += r.perfect; st.maxRally = Math.max(st.maxRally, r.maxRally); st.maxStreak = Math.max(st.maxStreak, r.maxStreak); st.spFinish += r.spFinish; st.spReturn += r.spReturn;
@@ -221,11 +224,18 @@
       sc = E.dailyScore(r, p.easy !== false);
       if (!p.daily[key]) bags++;
       if (!p.daily[key] || sc.total > p.daily[key].score) p.daily[key] = { score: sc.total, win: r.win, sumi: r.mySumi };
+      if (UI.chal && UI.chal.date === key) chal = { score: UI.chal.score, beat: sc.total > UI.chal.score, diff: UI.chal.score - sc.total };
     }
     stamps = ST.checkStamps(true); if (stamps.length) bags++;
-    bags = Math.min(2, bags); S.bags += bags;
+    bags = Math.min(2, bags);
+    if (chal && chal.beat) {   // 挑戦状を こえた: 福袋1こ。題名の帯は消す(同じ挑戦状で 2回は もらえない)
+      bags++; if (!S.seen.chal || typeof S.seen.chal !== 'object') S.seen.chal = {};
+      S.seen.chal[UI.chal.date + '-' + UI.chal.score] = 1; UI.chal = null;
+      try { if (history.replaceState) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    }
+    S.bags += bags;
     ST.save();
-    UI.last = { mode: mode, o: o, key: key, r: r, p: p, got: got, newStars: newStars, sc: sc, stamps: stamps, bags: bags };
+    UI.last = { mode: mode, o: o, key: key, r: r, p: p, got: got, newStars: newStars, sc: sc, stamps: stamps, bags: bags, chal: chal };
   }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   function stampText(list) { return list.length === 1 ? 'スタンプ「' + list[0].name + '」を押した!' : 'スタンプを ' + list.length + 'こ押した!(' + list.slice(0, 2).map(function (x) { return x.name; }).join('・') + (list.length > 2 ? ' ほか' : '') + ')'; }
@@ -244,12 +254,16 @@
     h = '<div class="cardimg" id="cardSlot"></div>' +
       (L.mode === 'ladder' ? '<div class="gotstar">' + [0, 1, 2].map(function (i) { return L.got[i] === 2 ? '<b class="g">★</b>' : L.got[i] ? '<b class="s">★</b>' : '★'; }).join('') + '</div>' : '') +
       (L.stamps && L.stamps.length ? '<div class="stampline">' + esc(stampText(L.stamps)) + '</div>' : '') +
-      (L.mode === 'nuki' && L.best ? '<div class="stampline">最高記録を ぬりかえた!</div>' : '') +
-      (L.sc ? '<div class="score">' + L.sc.parts.filter(function (x) { return x[1] > 0; }).map(function (x) { return '<div><span>' + esc(x[0]) + '</span><b>+' + x[1] + '</b></div>'; }).join('') + '<div class="sum"><span>合計</span><b>' + L.sc.total + '点</b></div></div>' : '') +
+      (L.mode === 'nuki' && L.best ? '<div class="stampline best">' + (L.first ? 'はじめての記録!' : '最高記録を ぬりかえた!<small>(前は ' + L.prev + '点)</small>') + '</div>' : '') +
+      (L.chal ? '<div class="stampline' + (L.chal.beat ? ' best' : '') + '" id="chalRes">' + (L.chal.beat ? '<b>' + L.chal.score + '点</b>の挑戦状を こえた!' : '挑戦状(' + L.chal.score + '点)まで あと <b>' + (L.chal.diff + 1) + '点</b>!') + '</div>' : '') +
+      (L.sc ? '<div class="score' + (UI.scoreOpen ? ' open' : '') + '"><button type="button" class="sum" data-act="scoreMore"><span>合計 <small>' + (UI.scoreOpen ? 'とじる ▲' : 'くわしく ▼') + '</small></span><b>' + L.sc.total + '点</b></button><div class="parts">' + L.sc.parts.filter(function (x) { return x[1] > 0; }).map(function (x) { return '<div><span>' + esc(x[0]) + '</span><b>+' + x[1] + '</b></div>'; }).join('') + '</div></div>' : '') +
       '<div class="acts">' +
-      '<div class="row' + (three ? ' three' : '') + '">' + (next ? '<button type="button" class="btn" data-act="pre" data-i="' + (L.key + 1) + '">次の相手</button>' : '') + '<button type="button" class="btn' + (next ? ' white' : '') + '" data-act="again">もう1回</button>' +
-      (S.bags > 0 ? '<button type="button" class="btn red" data-act="bag">福袋 ' + S.bags + 'こ</button>' : '') + '</div>' +
-      '<div class="row"><button type="button" class="btn white sm" data-act="share">札を送る</button>' + (L.mode === 'daily' ? '<button type="button" class="btn white sm" data-act="challenge" data-k="' + L.key + '">挑戦状</button>' : '') + '<button type="button" class="btn white sm" data-act="' + (L.mode === 'ladder' ? 'ladder' : 'daily') + '">もどる</button></div></div>';
+      (L.chal && L.chal.beat   // 挑戦状を こえたとき: 1段目に「お返しの挑戦状」と福袋、2段目に小さく3つ(札を大きく見せるため 段を増やさない)
+        ? '<div class="row wide1"><button type="button" class="btn" data-act="challenge" data-k="' + L.key + '" id="chalBack">お返しの挑戦状を送る</button>' + (S.bags > 0 ? '<button type="button" class="btn red" data-act="bag">福袋 ' + S.bags + 'こ</button>' : '') + '</div>' +
+          '<div class="row"><button type="button" class="btn white sm" data-act="again">もう1回</button><button type="button" class="btn white sm" data-act="share">札を送る</button><button type="button" class="btn white sm" data-act="daily">もどる</button></div></div>'
+        : '<div class="row' + (three ? ' three' : '') + '">' + (next ? '<button type="button" class="btn" data-act="pre" data-i="' + (L.key + 1) + '">次の相手</button>' : '') + '<button type="button" class="btn' + (next ? ' white' : '') + '" data-act="again">もう1回</button>' +
+          (S.bags > 0 ? '<button type="button" class="btn red" data-act="bag">福袋 ' + S.bags + 'こ</button>' : '') + '</div>' +
+          '<div class="row"><button type="button" class="btn white sm" data-act="share">札を送る</button>' + (L.mode === 'daily' ? '<button type="button" class="btn white sm" data-act="challenge" data-k="' + L.key + '">挑戦状</button>' : '') + '<button type="button" class="btn white sm" data-act="' + (L.mode === 'ladder' ? 'ladder' : 'daily') + '">もどる</button></div></div>');
     root = put(h, 'res dim'); root.querySelector('#cardSlot').appendChild(card);
     // 3勝したら 1回だけ「ふつう」にさそう
     if (!keep && r.win && L.p.easy !== false && S.stats.wins >= 3 && !S.seen.invite) {
@@ -269,9 +283,13 @@
     c.lineWidth = 10; c.strokeStyle = '#ffd24a'; A.rr(c, 16, 16, W - 32, H - 32, 28); c.stroke(); c.lineWidth = 3; c.strokeStyle = '#fff3b0'; A.rr(c, 30, 30, W - 60, H - 60, 20); c.stroke();
     t(D.TITLE, W / 2, 92, 52, '#ffd24a', MIN, '#5a0a10', 12);
     t(o.title, W / 2, 152, 28, '#fff', F, '#5a0a10', 7);
-    if (o.vs) {   // ふたりで対戦: 勝った人(左)と、落書きされた負けた人(右・大きく)
-      faceIn(o.opp, W / 2 + 56, 452, 196, 'sad', '#1c1210'); faceIn(o.me, 122, 262, 70, 'joy', '#ffd24a');   // 落書きされた顔が主役
-      t('勝ち!', 122, 376, 44, '#ffd24a', MIN, '#5a0a10', 10); t(o.me.name, 122, 424, 24, '#fff', F, '#5a0a10', 6, 200);
+    if (o.album) {   // 落書きアルバムの1枚
+      faceIn(o.opp, W / 2, 440, 200, 'sad', '#1c1210');
+      t(o.date + ' の 落書き', W / 2, 738, 32, '#fff', F, '#5a0a10', 7, W - 100);
+    } else if (o.vs) {   // ふたりで対戦: 勝った人(左)と、落書きされた負けた人(右・大きく)
+      faceIn(o.opp, W / 2 + 70, 468, 182, 'sad', '#1c1210'); faceIn(o.me, 112, 262, 66, 'joy', '#ffd24a');   // 落書きされた顔が主役
+      c.fillStyle = 'rgba(154,20,32,.94)'; A.rr(c, 30, 604, 156, 104, 18); c.fill(); c.lineWidth = 3; c.strokeStyle = '#ffd24a'; c.stroke();   // 勝った人の名前は 大きい顔の丸に かからない 左下の札に
+      t('勝ち!', 108, 638, 38, '#ffd24a', MIN, '#5a0a10', 9); t(o.me.name, 108, 682, 24, '#fff', F, '#5a0a10', 6, 142);
       t(o.opp.name + '  墨 ' + o.me.sumi.length + ' 対 ' + o.opp.sumi.length, W / 2, 738, 30, '#fff', F, '#5a0a10', 7, W - 100);
     } else {
       faceIn(o.me, W / 2 - 60, 380, 150, o.win ? 'joy' : 'sad', '#ffd24a'); faceIn(o.opp, W - 150, 520, 70, o.win ? 'sad' : 'joy', '#1c1210');
@@ -287,19 +305,21 @@
     return cv;
   }
   function canShareFile() { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] })); } catch (e) { return false; } }
-  UI.share = function () {   // 札を大きく出す(長押しで保存)+ LINE で送る + 使える端末では 画像をほかのアプリへ
-    var cv = UI.card, L = UI.last, src = '', txt, url = 'https://' + D.URL + '/'; if (!cv) return;
+  UI.share = function () {   // 札を大きく出す。絵を送れる端末: いちばん上に「絵つきで送る」+ 小さく「リンクだけ送る」。送れない端末: 長押しで保存 + リンクだけ送る
+    var cv = UI.card, L = UI.last, src = '', txt, url = 'https://' + D.URL + '/', can = canShareFile(); if (!cv) return;
     try { src = cv.toDataURL('image/jpeg', 0.9); } catch (e) {}
-    if (UI.scr === 'vsres') txt = '「' + D.TITLE + '」ふたりで対戦! 負けた人の顔は 落書きだらけ。勝負しよう';
+    if (UI.scr === 'vsres' || UI.scr === 'zukan') txt = '「' + D.TITLE + '」ふたりで対戦! 負けた人の顔は 落書きだらけ。勝負しよう';
     else if (L && L.mode === 'daily') { txt = '「' + D.TITLE + '」で ' + L.sc.total + '点! 勝負しよう'; url = challengeLink(L.key, L.sc.total); }
     else if (L && L.mode === 'nuki') txt = '「' + D.TITLE + '」の何人抜きで ' + L.n + '人抜き・' + L.sc.total + '点! 勝負しよう';
     else txt = '「' + D.TITLE + '」で ' + (L ? L.o.name + ' に ' + (L.r.win ? '勝った!' : '負けた…') : '遊んだよ') + ' 勝負しよう';
-    modal('<h3>札を送る</h3>' + (src ? '<img class="cardbig" alt="結果の札" src="' + src + '"><p class="note center" style="margin:4px 0 0">画像を 長押しすると 保存できます</p>' : '<p class="center">この端末では 画像を作れませんでした</p>') +
-      lineBtn(txt, url) + (canShareFile() ? '<button type="button" class="btn white sm" data-act="shareFile">画像を ほかのアプリへ送る</button>' : ''), true);
+    UI.shareTxt = txt; UI.shareUrl = url;
+    modal('<h3>札を送る</h3>' + (src ? '<img class="cardbig' + (can ? ' withbtn' : '') + '" alt="結果の札" src="' + src + '">' : '<p class="center">この端末では 画像を作れませんでした</p>') +
+      (can && src ? '<button type="button" class="btn line big1" data-act="shareFile">絵つきで送る(LINE など)</button><p class="note center" style="margin:4px 0 0">送り先に LINE を えらべます。画像の長押しで 保存も できます</p>' + lineBtn(txt, url, 'リンクだけ送る(LINE)', 'sm linkonly')
+        : (src ? '<p class="note center" style="margin:4px 0 0">画像を 長押しすると 保存できます</p>' : '') + lineBtn(txt, url, 'リンクだけ送る(LINE)')), true);
   };
   UI.shareFile = function () {
     var cv = UI.card; if (!cv || !cv.toBlob) return;
-    cv.toBlob(function (b) { var file; if (!b) return; try { file = new File([b], 'hanetsuki.png', { type: 'image/png' }); navigator.share({ files: [file], title: D.TITLE, text: D.TITLE + ' https://' + D.URL + '/' }).then(function () { S.stats.share++; ST.save(); afterStamps(); }, function () {}); } catch (e) {} }, 'image/png');
+    cv.toBlob(function (b) { var file; if (!b) return; try { file = new File([b], 'hanetsuki.png', { type: 'image/png' }); navigator.share({ files: [file], title: D.TITLE, text: (UI.shareTxt || D.TITLE) + '\n' + (UI.shareUrl || 'https://' + D.URL + '/') }).then(function () { S.stats.share++; ST.save(); afterStamps(); }, function () {}); } catch (e) {} }, 'image/png');
   };
   /* スタンプのお知らせ: 結果の画面では 札の下に小さく。ふたり対戦・試合中は 出さずに ためておき、題名にもどったとき まとめて出す */
   function stampNote(list) {
@@ -369,12 +389,17 @@
   /* ───────── 図鑑 ───────── */
   UI.zukan = function () {
     UI.scr = 'zukan'; G.stop(); G.idleBg = 'jinja'; bgm('title');
-    var p = ST.cur(), tab = UI.zukanTab, tabs = [['paddle', '羽子板'], ['hane', '羽根'], ['kimono', '着物'], ['bg', '背景'], ['stamp', 'スタンプ']], body = '', list, own, n;
+    var p = ST.cur(), tab = UI.zukanTab, tabs = [['paddle', '羽子板'], ['hane', '羽根'], ['kimono', '着物'], ['bg', '背景'], ['stamp', 'スタンプ'], ['album', '落書き']], body = '', list, own, n;
     if (tab === 'stamp') {
       n = Object.keys(S.stamps).length;
       body = '<p class="note center">スタンプ ' + n + ' / ' + D.STAMPS.length + '(新しく押すと 福袋1つ)</p>' + D.STAMPS.map(function (s) { var ok = !!S.stamps[s.id]; return '<div class="stamp' + (ok ? ' ok' : '') + '"><i>' + (ok ? '済' : '') + '</i><span><b>' + s.name + '</b><small>' + s.d + '</small></span></div>'; }).join('');
+    } else if (tab === 'album') {
+      list = S.album || [];
+      body = '<p class="note center">落書きアルバム ' + list.length + ' / 8(ふたりで対戦の 落書きが、新しい順に 8枚まで残ります)</p>' +
+        (list.length ? '<div class="grid wide album">' + list.map(function (a, i) { return '<button type="button" class="cell" data-act="albumOpen" data-i="' + i + '"><span data-draw="album" data-i="' + i + '" data-s="110"></span><small>' + ST.dateShort(a.d) + (a.name ? ' ' + esc(a.name) : '') + '</small></button>'; }).join('') + '</div><p class="note center">タップすると 大きく出て、札として 送れます。</p>'
+          : '<div class="card center"><p>まだ ありません。</p><p class="note">「ふたりで対戦」で勝った人は、負けた人の顔に 指で落書きできます。</p><button type="button" class="btn" data-act="vs">ふたりで対戦へ</button></div>');
     } else if (tab === 'bg') {
-      body = '<p class="note center">背景 ' + S.own.bg.length + ' / ' + window.BG.list.length + '(その場所の相手に勝つと ふえる。ふたりで対戦で えらべる)</p><div class="grid wide">' + window.BG.list.map(function (b) { var ok = S.own.bg.indexOf(b.id) >= 0; return ok ? '<div class="cell"><span data-draw="bg" data-id="' + b.id + '" data-w="130" data-h="100"></span><small style="font-size:12px">' + b.name + '</small></div>' : '<div class="cell no">？</div>'; }).join('') + '</div>';
+      body = '<p class="note center">背景 ' + S.own.bg.length + ' / ' + window.BG.list.length + '(その場所の相手に勝つと ふえる。ふたりで対戦で えらべる)</p><div class="grid wide">' + window.BG.list.map(function (b) { var ok = S.own.bg.indexOf(b.id) >= 0; return ok ? '<div class="cell"><span data-draw="bg" data-id="' + b.id + '" data-w="130" data-h="100"></span><small>' + b.name + '</small></div>' : '<div class="cell no">？</div>'; }).join('') + '</div>';
     } else {
       list = tab === 'paddle' ? D.PADDLES : tab === 'hane' ? D.HANE : D.KIMONO.filter(function (k) { return !k.npc; }); own = S.own[tab];
       body = '<div class="vsface" style="margin-bottom:6px"><span data-draw="me" data-s="84"></span><p class="note" style="margin:0"><b style="font-size:15px;color:#1c1210">' + esc(p.name) + '</b><br>' + tabs.filter(function (t) { return t[0] === tab; })[0][1] + ' ' + own.length + ' / ' + list.length + '<br>持っている絵を タップすると 着がえます。<br>ふえ方: 新しい星・スタンプ・一番勝負 → 福袋</p></div><div class="grid">' +
@@ -382,9 +407,19 @@
     }
     var sc = document.querySelector('#zScroll'), top = sc ? sc.scrollTop : 0;
     var r = put('<div class="bar"><button type="button" class="back" data-act="title">← もどる</button><h2>図鑑</h2><span class="side">' + ST.itemsOwned() + '/' + D.itemCount() + '</span></div>' +
-      '<div class="tabs">' + tabs.map(function (t) { return '<button type="button" data-act="zTab" data-v="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="tabs six">' + tabs.map(function (t) { return '<button type="button" data-act="zTab" data-v="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>' +
       (S.bags > 0 ? '<button type="button" class="btn red sm" data-act="bag" style="margin-bottom:8px">福袋をあける(' + S.bags + 'こ)</button>' : '') + '<div class="scroll" id="zScroll">' + body + '</div>');
     fill(r); if (UI.keepScroll) { r.querySelector('#zScroll').scrollTop = top; UI.keepScroll = false; }
+  };
+
+  UI.albumOpen = function (i) {
+    var a = (S.album || [])[i], f; if (!a) return;
+    f = D.find(D.FACES, a.face);
+    UI.card = makeCard({ album: true, title: '落書きアルバム', date: ST.dateLabel(a.d), opp: { look: { face: f }, name: a.name, sumi: a.sumi, scribble: a.s }, word: '負けた人の顔は、勝った人の作品です' });
+    UI.share();
+  };
+  UI.howto = function () {
+    modal('<h3>あそびかた</h3><p>・羽根が <b>白い丸</b>に重なったら タップ。ぴったりだと「かんぺき!」</p><p>・打ちそこなうと 顔に墨。<b>墨5つ</b>で負け</p><p>・「ふつう」は、画面の 左・まん中・右をタップして ねらえます。相手のいない側へ打つと「いいコース!」、相手の苦手な側なら「にがて!」</p><p>・「かんぺき」で <b>必殺ゲージ</b>がたまります。<br>「やさしい」: 満タンで 次の一打が必殺に。<br>「ふつう」: 満タンで光る帯を <b>タップ</b>すると、次の「よい」以上の一打が必殺に(使う時を えらべます)</p><p>・相手の必殺は「かんぺき」でだけ 返せます(「やさしい」は「よい」でも)</p><button type="button" class="btn white sm" data-act="settings">もどる</button>', 'settings');
   };
 
   /* ───────── 設定・一時停止 ───────── */
@@ -394,8 +429,7 @@
     UI.setInGame = !!inGame;
     modal('<h3>' + (inGame ? 'ひとやすみ' : '設定') + '</h3>' + (inGame ? '<button type="button" class="btn red" data-act="resume">つづける</button>' : '') +
       tog('効果音', 'sfx') + tog('音楽', 'bgm') + tog('画面のゆれ・光', 'shake') +
-      (inGame ? '' : '<p class="note center" style="margin-top:10px">' + esc(p.name) + ' の あそびかた</p>' + modeSeg(p) +
-        '<p class="note"><b>あそびかた</b><br>・羽根が 白い丸に重なったら タップ。ぴったりだと「かんぺき!」<br>・「ふつう」は、画面の 左・まん中・右をタップして ねらえます。相手のいない側へ打つと「いいコース!」<br>・打ちそこなうと 顔に墨。墨5つで負け<br>・「かんぺき」で 必殺ゲージがたまり、満タンで次の一打が必殺に</p>') +
+      (inGame ? '' : '<p class="note center" style="margin-top:8px">' + esc(p.name) + ' の あそびかた</p>' + modeSeg(p) + '<button type="button" class="btn white sm" data-act="howto">あそびかたの説明を見る</button>') +
       (inGame ? '<button type="button" class="btn white sm" data-act="quit">この試合を やめる</button>' : ''), inGame ? false : true);
   };
   function countdown(done) {   // ひとやすみから戻るとき「3・2・1」
@@ -459,7 +493,7 @@
     function start() { timer = setInterval(function () { left--; var n = document.getElementById('scLeft'); if (n) n.textContent = 'あと ' + Math.max(0, left) + '秒'; if (left <= 0) finish(); }, 1000); }
     function finish() {
       if (done) return; done = true; clearInterval(timer); clearTimeout(idle);
-      if (strokes.length) { S.stats.scribble++; ST.save(); snd('peta'); }
+      if (strokes.length) { S.stats.scribble++; ST.save(); snd('peta'); try { ST.addAlbum(UI.vs[lose].face, ls.sumi, strokes, m.S[lose].name); } catch (e) {} }
       ls.look.scribble = strokes; if (box.parentNode) box.parentNode.removeChild(box); window.removeEventListener('resize', size); UI.vsResult(r, m, strokes);
     }
     var idle = setTimeout(function () { if (!timer) start(); }, 4000);
@@ -486,7 +520,8 @@
     dTab: function (b) { UI.dailyTab = b.getAttribute('data-v'); UI.daily(); }, goNuki: function () { UI.goNuki(); },
     chalOther: function () { UI.chalOther(); }, shareFile: function () { UI.shareFile(); }, lineSent: function (b) { if (/c=/.test(b.getAttribute('href') || '') || UI.scr === 'daily') S.stats.challenge++; S.stats.share++; ST.save(); setTimeout(afterStamps, 600); },
     inviteYes: function () { var p = ST.cur(); p.easy = false; ST.save(); closeModal(); toast('あそびかたを「ふつう」に しました。左・まん中・右で ねらえます', 3400); }, family: function () { UI.family(); }, zukan: function () { UI.zukan(); },
-    vs: function () { UI.vsSetup(); }, settings: function () { UI.settings(false); }, closeModal: function () { closeModal(); },
+    vs: function () { closeModal(); UI.vsSetup(); }, settings: function () { UI.settings(false); }, closeModal: function () { closeModal(); }, howto: function () { UI.howto(); }, albumOpen: function (b) { UI.albumOpen(+b.getAttribute('data-i')); },
+    scoreMore: function (b) { UI.scoreOpen = !UI.scoreOpen; b.parentNode.classList.toggle('open', UI.scoreOpen); var sm = b.querySelector('small'); if (sm) sm.textContent = UI.scoreOpen ? 'とじる ▲' : 'くわしく ▼'; },
     pre: function (b) {   // はじめての人は、紹介の窓を出さずに「やさしい」で 1人目へ直行
       var i = +b.getAttribute('data-i'), p = ST.cur();
       if (i === 0 && !S.seen.first && S.stats.wins === 0 && ST.starsOf(p) === 0 && p.easy == null) { S.seen.first = 1; ST.save(); UI.goLadder(0); return; }
@@ -543,7 +578,7 @@
     window.addEventListener('resize', function () { setTimeout(setDemoBox, 260); });
     // 挑戦状(アドレスの # に 日付と点数だけ)
     var mm = /c=(\d{8})-(\d{1,5})/.exec(location.hash || '');
-    if (mm) UI.chal = { date: mm[1], score: parseInt(mm[2], 10) };
+    if (mm && !(S.seen.chal && S.seen.chal[mm[1] + '-' + parseInt(mm[2], 10)])) UI.chal = { date: mm[1], score: parseInt(mm[2], 10) };
     applySound();
     UI.title();   // 挑戦状で開いた人には、題名の一番上に「挑戦状: ○点を こえろ」の帯が出る
     ST.checkStamps();

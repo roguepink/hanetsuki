@@ -88,7 +88,8 @@
   function ring(x, y, o) { if (G.rings.length < 12) G.rings.push({ x: x, y: y, t: 0, max: o.max || 0.3, r0: o.r0 || 8, r1: o.r1 || 60, col: o.col || '#fff', lw: o.lw || 6 }); }
   function flash(col, a, max) { if (G.set.shake && !G.demo) G.flash = { t: 0, max: max || 0.1, a: a, col: col }; }
   function banner(text, sub, o) { G.banner = { text: text, sub: sub || '', t: 0, max: (o && o.max) || 1.3, col: (o && o.col) || '#ffd24a' }; }
-  function showTip(key, text) { if (G.tips[key] || G.demo) return; G.tips[key] = 1; G.tip = { text: text, t: 0, max: 3.8 }; }
+  function showTip(key, text) { if (G.tips[key] || G.demo) return; if (G.tip && G.tip.keep) return;   // 必殺の説明が出ている間は、ほかの札で上書きしない(次の機会に出す)
+    G.tips[key] = 1; G.tip = { text: text, t: 0, max: 3.8 }; }
 
   var TELE = { smash: ['強打!', '#e23b3b'], feint: ['強打!', '#e23b3b'], lob: ['高い球', '#2f7de1'], curve: ['魔球', '#8a4ae0'], clone: ['分身', '#3a3a4a'], wind: ['風よ!', '#1e9a8a'], drop: ['ふわり', '#e0609a'], special: ['必殺!!', '#e8901e'] };
   /* 説明の札は 2行まで(1行 20字くらい)。字を大きく出すため、言葉は短く */
@@ -97,13 +98,34 @@
   /* ── 試合を始める ──  o: { mode:'ladder'|'daily'|'vs'|'demo', A:{…}, B:{…}, bg, twoP, rng, boss, onEnd } */
   G.start = function (o) {
     G.o = o; G.demo = o.mode === 'demo';
-    G.m = new E.Match({ A: o.A, B: o.B, twoP: !!o.twoP, rng: o.rng, introT: G.demo ? 0.3 : o.introT, pointT: G.demo ? 1.2 : undefined, endT: G.demo ? 1.5 : o.endT });
+    G.m = new E.Match({ A: o.A, B: o.B, twoP: !!o.twoP, rng: o.rng, introT: G.demo ? 0.3 : o.introT, pointT: G.demo ? 1.2 : undefined, endT: G.demo ? 1.5 : o.endT, rallyMin: o.rallyMin, rallyUp: o.rallyUp });
     G.parts = []; G.pops = []; G.rings = []; G.flash = null; G.trail = []; G.shake = 0; G.freeze = 0; G.ts = 1; G.tsT = 0; G.cine = null; G.tip = null; G.banner = null; G.paused = false; G.tips = {}; G.petaDone = false; G.ended = false;
     G.preloadBg(o.bg);
     if (!G.demo) { snd('hyoshigi', { n: 3 }); banner(o.banner || 'いざ、勝負!', o.bannerSub != null ? o.bannerSub : (o.B.name ? o.A.name + ' 対 ' + o.B.name : ''), { max: 1.5 }); }
   };
   G.stop = function () { G.m = null; G.o = null; };
   G.pause = function (p) { G.paused = p; };
+
+  /* 必殺ゲージの帯の場所(自分から見た座標)。full = 満タンで 大きく光っているとき */
+  function spBar(twoP, full) {
+    if (twoP) return full ? { x: 52, y: H - 58 + 22, w: 122, h: 28 } : { x: 56, y: H - 58 + 26, w: 108, h: 20 };
+    var y = H - 68 - safeB; return full ? { x: 58, y: y + 26, w: W - 58 - 10, h: 32 } : { x: 64, y: y + 30, w: W - 64 - 16, h: 24 };
+  }
+  function spWait(s) { return s.manual && s.gauge >= 100 && !s.armed; }
+  function inBar(id, x, y) {
+    var m = G.m, b = spBar(m.twoP, true);
+    if (m.twoP && id === 'B') { x = W - x; y = H - y; }
+    return x >= b.x - 8 && x <= b.x + b.w + 8 && y >= b.y - 8 && y <= b.y + b.h + 8;
+  }
+  function armNow(id) {
+    var m = G.m, s = m.S[id], p;
+    if (!m.arm(id)) return false;
+    p = P(s.x, sideD(id), 0.5); snd('taiko'); ring(p.x, p.y - 30 * p.s, { r1: 90, lw: 8, col: '#ffd24a', max: 0.4 }); part(p.x, p.y - 30 * p.s, 14, { v: 170, life: 0.45, cols: ['#ffd24a', '#fff3b0', '#ff8a3c'], r: 3.4, k: 'star' });
+    p = headPos(id); pop('必殺 かまえ!', p.x, p.y, { col: '#ffd24a', size: 24, max: 0.9, rot: (m.twoP && id === 'B') ? PI : 0 });
+    try { if (navigator.vibrate) navigator.vibrate(20); } catch (e) {}
+    m.ev = m.ev.filter(function (e) { return e.k !== 'armed'; });
+    return true;
+  }
 
   /* ── 入力 ── */
   G.pointer = function (px, py) {
@@ -112,6 +134,7 @@
     try { if (window.SND) window.SND.unlock(); } catch (e) {}
     id = m.twoP ? (y > H / 2 ? 'A' : 'B') : 'A';
     if (!m.S[id].human || m.S[id].bot) return;
+    if (spWait(m.S[id]) && inBar(id, x, y)) { armNow(id); return; }   // 光っている必殺の帯をタップ →「使う」(羽根は打たない)
     if (m.phase === 'point' && G.petaDone && m.skipPoint(1.3)) return;   // 墨が入ったあとは タップで先へ
     if (G.freeze <= 0 && m.phase === 'rally') { extra = clamp((now - G.last) / 1000, 0, 0.034) * G.ts; if (extra > 0.002) { m.update(extra); G.last = now; } }   // 前のコマからの時間ぶん進めてから判定(タップのずれを小さく)
     m.tap(id, x / W);
@@ -120,6 +143,7 @@
   };
   G.key = function (code) {
     var m = G.m; if (!m || G.paused || G.demo || m.twoP) return false;
+    if ((code === 'Enter' || code === 'KeyX' || code === 'ShiftLeft' || code === 'ShiftRight') && spWait(m.S.A)) { armNow('A'); return true; }
     var xn = code === 'ArrowLeft' || code === 'KeyA' ? 0.15 : code === 'ArrowRight' || code === 'KeyD' ? 0.85 : (code === 'Space' || code === 'ArrowUp' || code === 'ArrowDown' || code === 'KeyS') ? 0.5 : null;
     if (xn == null) return false;
     G.pointer(xn * W * K, H * 0.9 * K); return true;
@@ -151,7 +175,9 @@
           var hp = headPos(ev.side);
           if (s.human && !G.demo) {
             pop(ev.ret ? '必殺がえし!' : ev.type === 'smash' ? '強打!' : ev.q === 'perfect' ? 'かんぺき!' : ev.q === 'good' ? 'よい' : 'おしい…', hp.x, hp.y, { col: ev.ret ? '#7af0ff' : ev.type === 'smash' ? '#ff7a4a' : ev.q === 'perfect' ? '#ffd24a' : ev.q === 'good' ? '#b8ffb0' : '#c8d4e8', size: ev.q === 'perfect' || ev.type === 'smash' ? 30 : 22, rot: rot });
-            if (ev.course) pop('いいコース!', hp.x, hp.y + (rot ? -30 : 30), { col: '#9ae6ff', size: 18, max: 0.9, rot: rot });
+            // 「いいコース!」は 体の横(判定の字にも 顔にも 重ならない所)。「にがて!」は 相手の体の横
+            if (ev.course) { if (m.twoP) pop('いいコース!', hp.x + (rot ? 62 : -62), hp.y + (rot ? -66 : 66), { col: '#9ae6ff', size: 18, max: 0.9, rot: rot }); else pop('いいコース!', hp.x + (hp.x < 150 ? 90 : -90), hp.y + 104, { col: '#9ae6ff', size: 18, max: 0.9 }); }   /* ひとりのとき: 肩の横(顔に かからない)。左の端にいるときは 右側に */
+            if (ev.weak) { var hw = headPos(m.other(ev.side)); pop('にがて!', hw.x + (rot ? 60 : -60), hw.y + (m.twoP ? (rot ? 60 : -60) : 64), { col: '#ffa0e0', size: 20, max: 0.9, rot: rot }); if (G.o && G.o.onWeak) { try { G.o.onWeak(); } catch (e4) {} } }
           }
         }
         // 打った瞬間の絵: かんぺき=白い輪がパッと広がる+一瞬の光+星の粒。よい=小さめの輪。強打=赤い輪
@@ -163,6 +189,11 @@
         part(p.x, p.y, ev.q === 'perfect' ? 26 : ev.q === 'good' ? 8 : 3, { v: ev.q === 'perfect' ? 210 : 120, life: ev.q === 'perfect' ? 0.42 : 0.35, cols: cols, r: ev.q === 'perfect' ? 3.8 : 2.4, k: ev.q === 'perfect' ? 'star' : 'dot' });
         if (s.human && !s.bot && !G.demo) { try { if (navigator.vibrate) navigator.vibrate(ev.q === 'perfect' ? 18 : 10); } catch (e2) {} }
         if (m.shot.type === 'wind') snd('wind');
+        if (!G.demo && (ev.rally === 10 || ev.rally === 20 || ev.rally === 30)) {   // ラリーのお祝い
+          snd('cheer'); snd('taiko');
+          (m.twoP ? [[0.58, 0], [0.42, PI]] : [[0.27, 0]]).forEach(   /* ひとりのときは 空のあたり(「かんぺき!」の字に 重ならない所) */function (v) { pop('ラリー ' + ev.rally + '!', W / 2, H * v[0], { col: ev.rally >= 30 ? '#ff9ad0' : ev.rally >= 20 ? '#7af0ff' : '#ffd24a', size: m.twoP ? 30 : 38, max: 1.1, rot: v[1] }); });
+          for (var rc = 0; rc < 26; rc++) G.parts.push({ x: W / 2 + (Math.random() - 0.5) * W * 0.8, y: H * 0.56 + (Math.random() - 0.5) * 40, vx: (Math.random() - 0.5) * 220, vy: -160 - Math.random() * 160, g: 420, life: 0, max: 1.1, col: ['#e23b3b', '#ffd24a', '#ffffff', '#7af0ff'][rc % 4], r: 3.5 + Math.random() * 2.5, k: 'paper' });
+        }
         G.trail = [];
       } else if (ev.k === 'whiff') {
         s = m.S[ev.side]; p = P(s.x, sideD(ev.side), 0.5); snd('whiff');
@@ -177,8 +208,17 @@
         var dc = m.shot && m.shot.decoys && m.shot.decoys[ev.i]; if (dc) { p = P(dc.x1, sideD(m.shot.to), 0.3); part(p.x, p.y, 7, { v: 50, life: 0.4, col: 'rgba(200,200,220,.8)', r: 5 }); }
       } else if (ev.k === 'point') {
         p = P(m.shotX(m.shot, m.shot.landU), sideD(ev.loser), 0); snd('drop'); part(p.x, p.y, 8, { v: 70, life: 0.4, col: 'rgba(255,255,255,.8)', r: 2.5, a: -PI / 2, spread: PI });
+        if (m.shot.type === 'smash' || m.shot.type === 'special') {   // 決まった!: 落ちた所に けむり・相手は のけぞる
+          var snow = G.o && G.o.bg === 'yuki', dcol = snow ? ['rgba(255,255,255,.95)', 'rgba(214,232,255,.9)'] : ['rgba(196,160,116,.9)', 'rgba(232,208,170,.85)', 'rgba(150,118,84,.8)'];
+          part(p.x, p.y, 20, { v: 150, life: 0.75, cols: dcol, r: 9, a: -PI / 2, spread: PI * 0.95, g: 120 }); part(p.x, p.y, 8, { v: 240, life: 0.5, cols: dcol, r: 4, a: -PI / 2, spread: PI * 0.8, g: 500 });
+          ring(p.x, p.y, { r1: 60 * p.s, lw: 6, col: snow ? '#ffffff' : '#e8d0aa', max: 0.35 }); snd('smash'); G.shake = Math.max(G.shake, 0.16);
+        }
         G.ts = 1; G.tsT = 0; G.shake = Math.max(G.shake, 0.08);
         if (!G.demo) { if (m.S[ev.loser].human && !m.twoP) snd('aww'); else snd('cheer'); }
+      } else if (ev.k === 'full') {   // 必殺ゲージが 満タン
+        s = m.S[ev.side];
+        if (s.human && !G.demo) { snd('get'); if (s.manual && !s.bot) { if (G.o && !G.o.spSeen) { G.o.spSeen = true; G.tip = { text: m.twoP ? '必殺ゲージが 満タン!\n光る帯を タップで 発動' : '必殺ゲージが 満タン! 下の光る帯を\nタップ → 次の「よい」以上が 必殺', t: 0, max: 5, keep: true }; if (G.o.onSpTip) { try { G.o.onSpTip(); } catch (e5) {} } } } }
+      } else if (ev.k === 'armed') { /* 自動の打ち手が使ったとき(絵は いらない) */
       } else if (ev.k === 'decided') {   // 勝負が決まった瞬間に 記録を残す(このあと やめても・閉じても 勝ちは消えない)
         if (!G.demo && G.o && G.o.onDecide) { try { G.o.onDecide(m.result(), m); } catch (e3) {} }
       } else if (ev.k === 'end') {
@@ -241,9 +281,12 @@
     c = b.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, b.width, b.height);
     c.setTransform(b.width / bw, 0, 0, b.width / bw, 0, 0); c.translate(bw / 2, bh - oy);
     wind = (m.phase === 'rally' && sh && sh.to === id && s.swing <= 0 && s.lock <= 0) ? clamp((sh.u - 0.5) / 0.42, 0, 1) : 0;
-    var ready = !s.human && s.plan && m.shot && m.shot.to === id && s.swing <= 0 && (s.plan.type === 'smash' || s.plan.type === 'feint' || s.plan.type === 'special');
+    var tele = (!s.human && s.plan && sh && sh.to === id && m.phase === 'rally' && s.swing <= 0) ? s.plan.type : null, ready = tele === 'smash' || tele === 'feint' || tele === 'special';
+    var lk = null, bp, inPt = m.phase === 'point', tt = G.t + (id === 'B' ? 1.3 : 0);
+    if (sh && m.phase === 'rally') { bp = P(m.shotX(sh, Math.min(sh.u, sh.landU)), m.shotD(sh, sh.u), m.shotZ(sh, Math.min(sh.u, sh.landU))); lk = { x: clamp((bp.x - p.x) / 70, -1, 1) * (rot ? -1 : 1), y: clamp((bp.y - (p.gy - 94 * sc)) / 110, -1, 1) * (rot ? -1 : 1) }; }
     A.char(c, { face: s.look.face, kimono: s.look.kimono, paddle: s.look.paddle, sumi: (m.phase === 'point' && m.lastLoser === id && !G.petaDone) ? s.sumi.slice(0, -1) : s.sumi, scribble: s.look.scribble },
-      { t: G.t + (id === 'B' ? 1.3 : 0), sw: s.swing, run: s.run, lean: s.lean, lunge: s.lunge, mood: ready ? 'joy0' : s.mood, glow: s.gauge >= 100 || ready, wind: wind });
+      { t: tt, sw: s.swing, run: s.run, lean: s.lean, lunge: s.lunge, mood: ready ? 'joy0' : s.mood, glow: (s.manual ? s.armed : s.gauge >= 100) || ready, wind: wind,
+        look: lk, blink: (tt % 3.4) < 0.13, tele: tele, tk: tele ? clamp(sh.age / (tele === 'curve' ? 0.5 : 0.28), 0, 1) : 0, hurt: inPt && m.lastLoser === id ? s.hurt : 0, ht: inPt ? m.pt : 0 });
     // 足もとの影
     ctx.save(); ctx.translate(p.x, p.gy);
     ctx.fillStyle = dark ? 'rgba(0,0,0,.45)' : 'rgba(40,20,30,.28)'; ctx.beginPath(); ctx.ellipse(0, 0, 26 * sc, 8 * sc, 0, 0, TAU); ctx.fill();
@@ -322,7 +365,7 @@
     ctx.fillStyle = 'rgba(28,12,12,.62)'; rrect(6, y, W - 62, 52, 14); ctx.fill();
     faceAt(b, 32, y + 26, 17, b.mood === 'joy' ? 'joy' : b.mood === 'sad' ? 'sad' : 'n');
     ctx.font = '900 15px ' + FONT; text(b.name, 60, y + 17, 15, '#fff', { align: 'left', lw: 3 });
-    if (G.o.rank && ctx.measureText(b.name).width < W - 62 - 64 - 60) text(G.o.rank, W - 66, y + 17, 13, '#ffd24a', { align: 'right', lw: 3 });
+    if (G.o.rank && ctx.measureText(b.name).width < W - 62 - 64 - 14 - G.o.rank.length * 15) text(G.o.rank, W - 66, y + 17, 15, '#ffd24a', { align: 'right', lw: 3 });
     sumiSlots(68, y + 38, b.sumi.length, 6.5, 19, b.max);
     if (b.gauge > 0 && b.ai) gaugeBar(68 + b.max * 19 + 3, y + 33, W - 66 - (68 + b.max * 19 + 9), 9, b.gauge);
     // 下: 自分
@@ -331,16 +374,23 @@
     faceAt(a, 34, y + 31, 19, a.mood === 'joy' ? 'joy' : a.mood === 'sad' ? 'sad' : 'n');
     text(a.name, 64, y + 16, 15, '#fff', { align: 'left', lw: 3 });
     sumiSlots(W - 14 - 4 * 19 - 7, y + 16, a.sumi.length, 6.5, 19, a.max);
-    gaugeBar(64, y + 30, W - 64 - 16, 24, a.gauge);
-    text(a.gauge >= 100 ? '必殺 いける! 次の一打で発動' : '必殺ゲージ', 64 + (W - 80) / 2, y + 42.5, 15, a.gauge >= 100 ? '#7a1010' : '#fff', { edge: a.gauge >= 100 ? 0 : undefined, lw: 3 });
+    spGauge(a, false);
     if (m.phase === 'rally' && m.rally >= 3) text('ラリー ' + m.rally, W / 2, 78 + safeT, 16 + Math.min(8, m.rally * 0.3), '#fff', { lw: 4 });
+  }
+  /* 必殺ゲージの帯。ふつう・ふたり対戦は、満タンになると 大きく光って「タップで 必殺!」(タップで使う)。やさしいは 自動 */
+  function spGauge(s, twoP) {
+    var full = s.gauge >= 100, wait = spWait(s), b = spBar(twoP, wait), k, label;
+    if (wait) { k = 0.5 + 0.5 * Math.sin(G.t * 9); ctx.save(); ctx.shadowColor = '#ffd24a'; ctx.shadowBlur = (10 + 14 * k) * K * dpr; ctx.fillStyle = '#ffd24a'; rrect(b.x - 2, b.y - 2, b.w + 4, b.h + 4, (b.h + 4) / 2); ctx.fill(); ctx.restore(); }
+    gaugeBar(b.x, b.y, b.w, b.h, s.gauge);
+    if (wait) { ctx.lineWidth = 3; ctx.strokeStyle = '#c8281e'; rrect(b.x, b.y, b.w, b.h, b.h / 2); ctx.stroke(); }
+    label = !full ? (twoP ? '必殺' : '必殺ゲージ') : wait ? (twoP ? 'タップで 必殺!' : '☝ タップで 必殺!') : s.manual ? (twoP ? '次の一打で!' : 'かまえた! 次の「よい」以上で 必殺') : (twoP ? '必殺 いける!' : '必殺 いける! 次の一打で発動');
+    text(label, b.x + b.w / 2, b.y + b.h / 2 + 0.5, wait ? (twoP ? 16 : 19 + Math.sin(G.t * 9)) : 15, full ? '#7a1010' : '#fff', { edge: full ? 0 : undefined, lw: 3 });
   }
   function hud2(s) {   // ふたり対戦: 自分から見て 左下に 小さな顔・墨・ゲージ
     var y = H - 58;
     ctx.fillStyle = 'rgba(28,12,12,.6)'; rrect(6, y, 166, 52, 14); ctx.fill();
     faceAt(s, 30, y + 26, 16, s.mood === 'joy' ? 'joy' : s.mood === 'sad' ? 'sad' : 'n');
-    sumiSlots(62, y + 14, s.sumi.length, 6, 17.5, s.max); gaugeBar(56, y + 26, 108, 20, s.gauge);
-    text(s.gauge >= 100 ? '必殺 いける!' : '必殺', 110, y + 36.5, 14, s.gauge >= 100 ? '#7a1010' : '#fff', { edge: s.gauge >= 100 ? 0 : undefined, lw: 2.5 });
+    sumiSlots(62, y + 14, s.sumi.length, 6, 17.5, s.max); spGauge(s, true);
     if (G.m.phase === 'rally' && G.m.rally >= 3) text('ラリー ' + G.m.rally, W - 54, H / 2 + 26, 15, '#fff', { lw: 4 });
   }
 
@@ -516,7 +566,7 @@
       (m.twoP ? [[0.73, 0, 0.72], [0.27, PI, 0.72]] : [[0.5, 0, 1]]).forEach(function (v) {
         ctx.save(); ctx.globalAlpha = clamp((p.max - p.t) / 0.2, 0, 1); ctx.translate(W / 2, H * v[0]); ctx.rotate(v[1]); ctx.scale(v[2], v[2]);
         ctx.fillStyle = 'rgba(28,10,10,.78)'; ctx.fillRect(-W, -44, W * 2, p.sub ? 96 : 80); ctx.fillStyle = '#c8281e'; ctx.fillRect(-W, -44, W * 2, 4); ctx.fillRect(-W, (p.sub ? 52 : 36) - 4, W * 2, 4);
-        ctx.scale(q, q); text(p.text, 0, -4, 40, p.col, { lw: 8, min: true }); if (p.sub) text(p.sub, 0, 32, 15, '#fff', { lw: 3 }); ctx.restore();
+        ctx.scale(q, q); text(p.text, 0, -4, 40, p.col, { lw: 8, min: true }); if (p.sub) text(p.sub, 0, 32, m.twoP ? 21 : 15, '#fff', { lw: 3 }); ctx.restore();
       });
     }
     if (G.tip && m.phase !== 'point' && m.phase !== 'end') { p = G.tip; ln = p.text.split('\n'); ctx.save(); ctx.globalAlpha = clamp(p.t / 0.2, 0, 1) * clamp((p.max - p.t) / 0.3, 0, 1); ctx.font = '800 15px ' + FONT;

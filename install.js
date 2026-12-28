@@ -81,15 +81,15 @@
     '.ig-icon{width:76px;height:76px;border-radius:18px;flex:none;box-shadow:0 4px 18px rgba(0,0,0,.5);background:#222;object-fit:cover}' +
     '.ig-name{margin:0;font-size:22px;font-weight:900;line-height:1.25;color:#fff;font-family:inherit;text-shadow:none;letter-spacing:normal;text-align:left}' +
     '.ig-dev{margin:2px 0 0;font-size:13px;color:' + col + ';font-weight:700}' +
-    '.ig-tag{margin:2px 0 0;font-size:12px;opacity:.75}' +
+    '.ig-tag{margin:2px 0 0;font-size:13px;opacity:.75}' +
     '.ig-badges{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}' +
-    '.ig-badges span{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}' +
+    '.ig-badges span{font-size:13px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}' +
     '.ig-btns{display:flex;gap:10px;margin:16px 0 0}' +
     '.ig-btn{flex:1;font:inherit;font-size:17px;font-weight:900;padding:14px 8px;border-radius:999px;border:0;cursor:pointer;touch-action:manipulation;white-space:nowrap;margin:0;line-height:1.3}' +
     '.ig-main{background:' + col + ';color:' + onCol + ';box-shadow:0 6px 22px ' + col + '66}' +
     '.ig-sub{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.35)}' +
     '.ig-btn:active{transform:scale(.97)}' +
-    '.ig-note{margin:8px 0 0;font-size:11.5px;opacity:.65;text-align:center;line-height:1.6}' +
+    '.ig-note{margin:8px 0 0;font-size:13px;opacity:.65;text-align:center;line-height:1.6}' +
     '.ig-shots{display:flex;gap:8px;overflow-x:auto;margin:16px -16px 0;padding:0 16px 6px;scroll-snap-type:x mandatory;scroll-padding:0 16px}' +
     '.ig-shots img{height:150px;border-radius:10px;flex:none;scroll-snap-align:start;background:#222}' +
     '.ig-desc{margin:14px 0 0;font-size:14px;line-height:1.75;opacity:.9}' +
@@ -97,7 +97,7 @@
     '.ig-points li{position:relative;padding-left:16px;margin:4px 0;font-size:13px;line-height:1.6;opacity:.85}' +
     '.ig-points li:before{content:"";position:absolute;left:3px;top:.65em;width:6px;height:6px;border-radius:50%;background:' + col + '}' +
     '.ig-foot{margin:14px 0 0;text-align:center}' +
-    '.ig-foot button{font:inherit;font-size:12px;background:none;border:0;color:rgba(255,255,255,.5);text-decoration:underline;padding:8px;cursor:pointer}' +
+    '.ig-foot button{font:inherit;font-size:13px;background:none;border:0;color:rgba(255,255,255,.5);text-decoration:underline;padding:8px;cursor:pointer}' +
     /* 案内(iPhone / Android / LINE) */
     '#igHelp{position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:20px;color:#fff;font-family:' + FONT + ';line-height:1.5;letter-spacing:normal}' +
     '#igHelp *{box-sizing:border-box}' +

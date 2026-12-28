@@ -45,17 +45,17 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
   text-shadow: 3px 3px 0 var(--beni), -3px -3px 0 var(--beni), 3px -3px 0 var(--beni), -3px 3px 0 var(--beni), 0 3px 0 var(--beni), 0 -3px 0 var(--beni), 3px 0 0 var(--beni), -3px 0 0 var(--beni), 0 7px 0 #4a0a10, 0 9px 14px rgba(0,0,0,.45); }
 .logo .l3 { display: block; margin-top: 4px; font-size: 44px; font-size: clamp(28px, 9.6vw, 44px); line-height: 1.1; font-weight: 900; color: #fff; letter-spacing: .18em;
   text-shadow: 2px 2px 0 var(--beni), -2px -2px 0 var(--beni), 2px -2px 0 var(--beni), -2px 2px 0 var(--beni), 0 5px 0 #4a0a10, 0 7px 10px rgba(0,0,0,.4); }
-.logo .yr { display: block; margin-top: 8px; font-size: 12px; font-weight: 800; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.8); letter-spacing: .1em; }
+.logo .yr { display: block; margin-top: 8px; font-size: 13px; font-weight: 800; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.8); letter-spacing: .1em; }
 .menu { display: flex; flex-direction: column; gap: 9px; }
 .menu .btn { justify-content: flex-start; text-align: left; min-height: 64px; min-height: clamp(50px, 9.4vh, 64px); font-size: 21px; font-size: clamp(17px, 5.2vw, 21px); padding: 6px 14px; }
 .menu .btn i { font-style: normal; flex: none; width: 38px; height: 38px; border-radius: 50%; background: #fff; border: 2px solid var(--sumi); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; color: var(--aka); }
 .menu .btn.red i { color: var(--aka); }
 .menu .btn span { display: block; }
-.menu .btn small { display: block; font-size: 11.5px; font-weight: 700; opacity: .85; margin-top: 1px; }
+.menu .btn small { display: block; font-size: 13px; font-weight: 700; opacity: .9; margin-top: 1px; line-height: 1.2; }
 .foot { display: flex; gap: 8px; margin-top: 9px; }
 .foot .btn { flex: 1; min-height: 48px; font-size: 13.5px; padding: 4px 6px; border-width: 2px; box-shadow: 0 3px 0 var(--sumi); border-radius: 14px; white-space: nowrap; position: relative; }
 .foot .btn canvas { flex: none; margin: -4px 0; }
-.badge { position: absolute; top: -8px; right: -4px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--aka); color: #fff; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; padding: 0 4px; }
+.badge { position: absolute; top: -8px; right: -4px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--aka); color: #fff; font-size: 13px; font-weight: 900; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; padding: 0 4px; }
 
 /* 遊ぶ人のならび */
 .who { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; flex: none; touch-action: pan-x; }
@@ -71,7 +71,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .ban .rk { flex: none; width: 24px; font-size: 13px; font-weight: 900; color: var(--beni); line-height: 1.1; text-align: center; word-break: break-all; }
 .ban .nm { flex: 1; min-width: 0; }
 .ban .nm b { display: block; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ban .nm small { display: block; font-size: 11px; color: var(--cha); line-height: 1.35; }
+.ban .nm small { display: block; font-size: 13px; color: var(--cha); line-height: 1.25; }
 .stars { flex: none; font-size: 15px; letter-spacing: 0; color: #d8cdb4; white-space: nowrap; }
 .stars b, .stars b.g { color: #f0a800; text-shadow: 0 1px 0 #8a5a00; }
 .stars b.s { color: #aab4c4; text-shadow: 0 1px 0 #55606e; }
@@ -90,7 +90,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .seg button { flex: 1; min-height: 46px; border: 0; background: #fff; font-weight: 800; font-size: 14.5px; line-height: 1.25; padding: 4px; }
 .seg button + button { border-left: 2px solid var(--sumi); }
 .seg button.on { background: var(--aka); color: #fff; }
-.seg button small { display: block; font-size: 10.5px; font-weight: 700; opacity: .9; }
+.seg button small { display: block; font-size: 13px; font-weight: 700; opacity: .95; white-space: nowrap; }
 .tabs { display: flex; gap: 4px; flex: none; margin-bottom: 8px; overflow-x: auto; touch-action: pan-x; }
 .tabs button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 2px; border: 2px solid var(--cha); border-radius: 12px; background: #fff; font-weight: 800; font-size: 13px; white-space: nowrap; }
 .tabs.two button { font-size: 15px; min-height: 48px; }
@@ -101,7 +101,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .rankrow.on { background: #fffbe6; border-color: var(--sumi); }
 .rankrow .no { flex: none; width: 30px; font-size: 20px; font-weight: 900; color: var(--beni); text-align: center; }
 .rankrow .nm { flex: 1; min-width: 0; font-weight: 800; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rankrow .nm small { display: block; font-size: 11px; color: var(--cha); font-weight: 700; }
+.rankrow .nm small { display: block; font-size: 13px; color: var(--cha); font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
 .rankrow .val { flex: none; font-weight: 900; font-size: 17px; color: var(--sumi); white-space: nowrap; text-align: right; line-height: 1.15; }
 .rankrow .val small { display: block; font-size: 13px; font-weight: 800; color: var(--cha); }
 @media (max-width: 359px) { .tabs { gap: 3px; } .tabs button { padding: 0; letter-spacing: -0.07em; border-width: 1.5px; } .rankrow { gap: 5px; padding: 4px 6px; } .rankrow .no { width: 20px; } .rankrow .nm { font-size: 14px; } .rankrow .val { font-size: 15px; } .rankrow .ed { width: 40px; } }
@@ -114,14 +114,14 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .cell small { font-size: 13px; font-weight: 800; line-height: 1.12; text-align: center; max-width: 100%; word-break: break-all; min-height: 2.24em; display: flex; align-items: center; justify-content: center; }
 .cell.no { background: #e6dac0; color: #a8987a; font-size: 26px; font-weight: 900; }
 .cell.on { border-color: var(--aka); border-width: 3px; background: #fff3d6; }
-.cell.on::after { content: "つかい中"; position: absolute; top: 0; left: 0; background: var(--aka); color: #fff; font-size: 10px; font-weight: 900; padding: 1px 4px; border-radius: 0 0 6px 0; }
+.cell.on::after { content: "つかい中"; position: absolute; top: 0; left: 0; background: var(--aka); color: #fff; font-size: 13px; line-height: 1.2; font-weight: 900; padding: 1px 4px; border-radius: 0 0 8px 0; }
 .grid.wide { grid-template-columns: repeat(2, 1fr); }
 .grid.wide .cell { aspect-ratio: 1 / 1.05; min-height: 0; } .grid.wide .cell small { min-height: 0; }
 .grid.wide .cell canvas { width: 92% !important; border-radius: 8px; }
 .stamp { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border: 2px solid var(--cha); border-radius: 12px; background: #fff; margin-bottom: 6px; }
 .stamp i { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 3px solid #d8cdb4; display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 900; color: #d8cdb4; font-size: 16px; }
 .stamp.ok i { border-color: var(--aka); color: var(--aka); transform: rotate(-12deg); background: #fff0ee; }
-.stamp b { display: block; font-size: 14.5px; } .stamp small { display: block; font-size: 11.5px; color: var(--cha); line-height: 1.35; }
+.stamp b { display: block; font-size: 14.5px; } .stamp small { display: block; font-size: 13px; color: var(--cha); line-height: 1.3; }
 .stamp:not(.ok) { opacity: .7; }
 
 /* まんなかに出る窓 */
@@ -135,7 +135,7 @@ a.btn { text-decoration: none; } .btn.line { background: #06c755; color: #fff; }
 .box p { margin: 6px 0; font-size: 14px; line-height: 1.65; }
 .box .btn { margin-top: 10px; width: 100%; }
 .faces { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.faces button { border: 2px solid var(--cha); border-radius: 12px; background: #fff; padding: 2px 0 3px; font-size: 10px; font-weight: 800; display: flex; flex-direction: column; align-items: center; min-height: 44px; white-space: nowrap; }
+.faces button { border: 2px solid var(--cha); border-radius: 12px; background: #fff; padding: 2px 0 3px; font-size: 13px; line-height: 1.15; font-weight: 800; display: flex; flex-direction: column; align-items: center; min-height: 44px; white-space: nowrap; }
 .faces button.on { border-color: var(--aka); border-width: 3px; background: #fff3d6; }
 input.name { width: 100%; height: 48px; border: 2px solid var(--sumi); border-radius: 12px; font: inherit; font-size: 18px; font-weight: 800; padding: 0 12px; background: #fff; -webkit-user-select: text; user-select: text; }
 .tog { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; border-top: 1px dashed #d8c8a8; font-weight: 800; font-size: 15px; }
@@ -153,9 +153,12 @@ input.name { width: 100%; height: 48px; border: 2px solid var(--sumi); border-ra
 .gotstar b:nth-child(2) { animation-delay: .25s; } .gotstar b:nth-child(3) { animation-delay: .5s; }
 @keyframes popin { 0% { transform: scale(0) rotate(-90deg); } 70% { transform: scale(1.4); } 100% { transform: scale(1); } }
 /* 点数の内わけ: 1列・13px以上・数字は切らない(長い行は 言葉のほうが折り返す) */
-.score { background: #fff; border: 2px solid var(--cha); border-radius: 14px; padding: 5px 12px; width: 100%; font-size: 13.5px; line-height: 1.3; margin-top: 6px; flex: none; }
-.score div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 1px 0; } .score div span { min-width: 0; } .score div b { flex: none; white-space: nowrap; }
-.score div.sum { border-top: 2px solid var(--sumi); margin-top: 3px; padding-top: 3px; font-size: 18px; font-weight: 900; color: var(--beni); }
+.score { background: #fff; border: 2px solid var(--cha); border-radius: 14px; padding: 0 12px; width: 100%; font-size: 13.5px; line-height: 1.3; margin-top: 6px; flex: none; }
+.score .parts div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 1px 0; } .score .parts div span { min-width: 0; } .score .parts div b { flex: none; white-space: nowrap; }
+.score .sum { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 44px; border: 0; background: none; padding: 0; font: inherit; font-size: 20px; font-weight: 900; color: var(--beni); text-align: left; }
+.score .sum small { font-size: 13px; font-weight: 800; color: var(--cha); margin-left: 6px; border: 1.5px solid var(--cha); border-radius: 10px; padding: 2px 8px; white-space: nowrap; }
+.score .parts { display: none; border-top: 2px solid var(--sumi); padding: 3px 0 4px; } .score.open .parts { display: block; }
+.stampline.best { background: var(--kin); border-color: var(--sumi); font-size: 15px; animation: popin .5s both; } .stampline b { color: var(--beni); font-size: 1.15em; }
 .stampline { flex: none; margin-top: 5px; max-width: 100%; background: var(--kami); border: 2px solid var(--aka); border-radius: 12px; padding: 3px 12px; font-size: 13px; font-weight: 800; line-height: 1.35; text-align: center; }
 .row.three .btn { font-size: 15px; padding: 6px 4px; white-space: nowrap; }
 
@@ -198,7 +201,7 @@ input.name { width: 100%; height: 48px; border: 2px solid var(--sumi); border-ra
 .prize::after { content: ""; position: absolute; top: 20px; right: 20px; bottom: 20px; left: 20px; border-radius: 50%; background: #fff; border: 3px solid var(--kin); }
 .prize canvas { position: relative; z-index: 1; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.kind { display: inline-block; background: var(--beni); color: #fff; font-size: 12px; font-weight: 900; padding: 2px 10px; border-radius: 10px; }
+.kind { display: inline-block; background: var(--beni); color: #fff; font-size: 13px; font-weight: 900; padding: 2px 10px; border-radius: 10px; }
 
 #toast { position: absolute; left: 10px; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 58px); z-index: 30; pointer-events: none; display: flex; flex-direction: column; gap: 6px; align-items: center; }
 #toast div { background: var(--kami); border: 2px solid var(--aka); border-radius: 14px; padding: 8px 14px; font-weight: 800; font-size: 13.5px; box-shadow: 0 3px 0 rgba(0,0,0,.3); animation: tin .3s both; text-align: center; line-height: 1.4; }
@@ -213,3 +216,17 @@ input.name { width: 100%; height: 48px; border: 2px solid var(--sumi); border-ra
 @media (max-height: 590px) { .logo { margin-top: 0; } .menu { gap: 7px; } .logo .yr { margin-top: 4px; } }
 
 .under { flex: none; display: flex; gap: 8px; padding-top: 8px; } .under .btn { flex: 1 1 0; min-width: 0; } .under .btn.sm { flex: 0.8 1 0; font-size: 14px; padding: 6px 4px; }
+
+/* 第3版で足したもの */
+.cardbig.withbtn { max-height: 40vh; }
+.btn.line.sm.linkonly { min-height: 44px; font-size: 14px; background: #fff; color: #05803a; border: 2px solid #06c755; box-shadow: none; }
+.weak { margin: 5px 0 0 !important; font-size: 13.5px !important; font-weight: 800; color: #8a2a6a; line-height: 1.35 !important; } .weak b { font-size: 15px; color: #c0207a; }
+.tabs.six { flex-wrap: wrap; overflow: visible; } .tabs.six button { flex: 1 1 30%; min-height: 44px; font-size: 14px; letter-spacing: 0; }
+.grid.album .cell { aspect-ratio: auto; min-height: 0; padding: 6px 2px 4px; } .grid.album .cell canvas { width: 86% !important; } .grid.album .cell small { min-height: 0; margin-top: 2px; }
+.tog { min-height: 48px; }
+@media (max-height: 590px) { .res .acts { gap: 6px; margin-top: 6px; } .res .acts .btn { min-height: 46px; } }
+.row.wide1 .btn { white-space: nowrap; font-size: 16px; font-size: clamp(15px, 4.6vw, 19px); padding: 6px 4px; } .row.wide1 .btn:first-child { flex: 2.1; }
+.btn.line.big1 { white-space: nowrap; font-size: 17px; font-size: clamp(16px, 5vw, 21px); padding-left: 6px; padding-right: 6px; }
+.stampline { word-break: keep-all; overflow-wrap: anywhere; }
+.stampline small { display: inline-block; font-size: 13px; font-weight: 800; margin-left: 4px; white-space: nowrap; }
+.box h3.preh { padding: 0 42px; line-height: 1.25; font-size: 17.5px; font-size: clamp(17px, 5.4vw, 20px); word-break: keep-all; overflow-wrap: anywhere; } .box h3.preh small { display: block; font-size: 14px; color: var(--cha); }

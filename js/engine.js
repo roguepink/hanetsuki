@@ -16,7 +16,8 @@
     REACH: 0.12, STRAIN_W: 0.42, STRAIN_K: 0.55, // 追いつけないと タイミングの幅がせまくなる
     GAUGE: { perfect: 9, good: 3, oshii: 0 }, BEHIND: 1.5, COURSE: 4, EASE_ACC: 1.5,
     SUMI_MAX: 5, POINT_T: 2.7, INTRO_T: 1.7, END_T: 2.6,
-    HAND: 0.13, HZ: 0.5
+    HAND: 0.13, HZ: 0.5,
+    LOCK: 0.36, LOCK_E: 0.36   // 空ぶりのあと 打てない秒(ふつう / やさしい)
   };
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
@@ -28,8 +29,8 @@
     m.ev = []; m.done = false; m.decided = false; m.winner = null; m.lastPointBy = null; m.pointNo = 0; m.hold = false;
     function mk(id, o) {
       return { id: id, human: !!o.human, easy: !!o.easy, ai: o.ai || null, bot: o.bot || null, look: o.look, name: o.name || '',
-        x: 0, sumi: (o.sumi0 || []).slice(), max: o.max || CFG.SUMI_MAX, gauge: 0, swing: 0, lock: 0, plan: null, err: null, mood: 'n', lunge: 0, run: 0, lean: 0,
-        st: { perfect: 0, good: 0, oshii: 0, streak: 0, maxStreak: 0, special: 0, spReturn: 0, spFinish: 0, was4: false, hits: 0, course: 0 } };
+        x: 0, sumi: (o.sumi0 || []).slice(), max: o.max || CFG.SUMI_MAX, gauge: 0, swing: 0, lock: 0, manual: !!o.human && !o.easy, armed: false, whiffN: 0, hurt: 0, plan: null, err: null, mood: 'n', lunge: 0, run: 0, lean: 0,
+        st: { perfect: 0, good: 0, oshii: 0, streak: 0, maxStreak: 0, special: 0, spReturn: 0, spFinish: 0, was4: false, hits: 0, course: 0, weak: 0 } };
     }
   }
   var P = Match.prototype;
@@ -67,15 +68,16 @@
   P.launch = function (from, q, type, tx) {
     var m = this, to = m.other(from), S = m.S, hitter = S[from], recv = S[to], T, sh, dx;
     T = CFG.T0 * (CFG.TYPE[type] || 1) * (type === 'special' || type === 'serve' ? 1 : (CFG.Q[q] || 1));
-    if (type !== 'special' && type !== 'serve') T *= Math.max(CFG.RALLY_MIN, 1 - CFG.RALLY_UP * m.rally);
+    if (type !== 'special' && type !== 'serve') T *= Math.max(m.opt.rallyMin || CFG.RALLY_MIN, 1 - (m.opt.rallyUp || CFG.RALLY_UP) * m.rally);
     if (recv.human && recv.easy) T *= CFG.EASY_SLOW;
+    if (hitter.ai && hitter.ai.pace && type !== 'special') T *= hitter.ai.pace;
     sh = { from: from, to: to, type: type, q: q, x0: hitter.x - m.handOff(from), x1: clamp(tx, -0.8, 0.8), xa: 0, u: 0, T: T, T0: T,
       peak: (CFG.PEAK[type] || 1) * (q === 'oshii' && type === 'normal' ? 1.3 : q === 'perfect' && type === 'normal' ? 0.86 : 1), landU: 1 + CFG.LAND / T, decoys: null, warp: null, age: 0 };
     sh.xa = sh.x1;
     if (type === 'curve') { sh.xa = sh.x1 > 0.3 ? -0.5 : sh.x1 < -0.3 ? 0.5 : (m.rng() < 0.5 ? -0.6 : 0.6); }
     if (type === 'wind') { dx = (m.rng() < 0.5 ? -1 : 1) * 0.5; if (Math.abs(sh.x1 - dx) > 0.85) dx = -dx; sh.xa = clamp(sh.x1 - dx, -0.8, 0.8); sh.wind = dx > 0 ? 1 : -1; sh.warp = { at: 0.42, k: m.rng() < 0.5 ? 1.28 : 0.8 }; }
     if (type === 'clone') { sh.decoys = [{ x1: clamp(sh.x1 + (sh.x1 > 0 ? -0.75 : 0.75), -0.8, 0.8), du: 0.3, gone: false }, { x1: clamp(sh.x1 + (sh.x1 > 0.2 ? -1.3 : sh.x1 < -0.2 ? 1.3 : (m.rng() < 0.5 ? -0.7 : 0.7)), -0.8, 0.8), du: 0.16, gone: false }]; }
-    m.shot = sh; recv.err = null; recv.lock = 0;
+    m.shot = sh; recv.err = null; recv.lock = 0; recv.whiffN = 0;
     // 受ける側が AI なら、打ち返しの「かまえ」を先に決める(予告になる)
     if (!recv.human) m.planFor(recv, hitter, sh);
     hitter.plan = null;
@@ -84,13 +86,16 @@
 
   /* 強い相手の「ゆだん」と「本気」: 相手が勝っているほど 少し雑になり、負けているほど 引きしまる(band が大きいほど 差がつく)。
      接戦になりやすく、ふつうの人にも勝ち目が出て、上手い人にも歯ごたえが残る */
-  P.ease = function (s) { var b = s.ai && s.ai.band; if (!b) return 0; return clamp(b * (this.S[this.other(s.id)].sumi.length - s.sumi.length), -0.5, 0.9); };
+  P.ease = function (s) { var b = s.ai && s.ai.band; if (!b) return 0; return clamp(b * (this.S[this.other(s.id)].sumi.length - s.sumi.length), -0.3, 0.9); };
 
+  /* 本気の度合い(0〜2): 何個 負けているか + 相手の「かんぺき」が どれだけ続いているか(ai.focus。続くほど こちらも集中する) */
+  P.behind = function (s) { var foe = this.S[this.other(s.id)], f = s.ai && s.ai.focus ? clamp((foe.st.streak - 2) / 4, 0, 1) * s.ai.focus : 0; return Math.min(2, Math.max(0, s.sumi.length - foe.sumi.length) + f); };
   /* AI が次に打つ球を決める(かまえとして 先に見せる) */
   P.planFor = function (s, foe, incoming) {
-    var m = this, ai = s.ai || {}, r = m.rng(), type = 'normal', acc = 0, tx, spots = CFG.SPOTS, far, aim = clamp((ai.acc || 0.3) * (1 - CFG.EASE_ACC * m.ease(s)), 0.08, 0.95);
+    var m = this, ai = s.ai || {}, r = m.rng(), type = 'normal', acc = 0, tx, spots = CFG.SPOTS, far, aim = clamp((ai.acc || 0.3) * (1 - CFG.EASE_ACC * m.ease(s)) + (ai.honki || 0) * 0.12 * m.behind(s), 0.08, 0.97);
     var list = [['smash', ai.smash], ['lob', ai.lob], ['curve', ai.curve], ['clone', ai.clone], ['wind', ai.wind], ['drop', ai.drop], ['feint', ai.feint]];
     for (var i = 0; i < list.length; i++) { acc += list[i][1] || 0; if (r < acc) { type = list[i][0]; break; } }
+    if (type === 'normal' && ai.honki && m.rng() < 0.1 * ai.honki * Math.min(2, m.behind(s))) type = 'smash';   // 本気のときは 強打がふえる
     if (s.gauge >= 100) type = 'special';
     else if (incoming.q === 'oshii' && incoming.type !== 'serve') type = 'smash';
     far = foe.x > 0.15 ? spots[0] : foe.x < -0.15 ? spots[2] : spots[m.rng() < 0.5 ? 0 : 2];
@@ -130,12 +135,20 @@
     if (q === 'early') {
       w = m.win(s); d = 'early';
       if (sh.decoys) for (i = 0; i < sh.decoys.length; i++) if (!sh.decoys[i].gone && Math.abs((sh.u + sh.decoys[i].du - 1) * sh.T * 1000) <= w[2]) d = 'fake';
-      s.swing = 0.001; s.lock = 0.36; s.st.streak = 0;
+      s.swing = 0.001; s.lock = m.whiffLock(s); s.st.streak = 0;
       m.ev.push({ k: 'whiff', side: id, why: d });
       return;
     }
-    if (q === 'late') { s.swing = 0.001; s.lock = 0.36; s.st.streak = 0; m.ev.push({ k: 'whiff', side: id, why: 'late' }); return; }
+    if (q === 'late') { s.swing = 0.001; s.lock = m.whiffLock(s); s.st.streak = 0; m.ev.push({ k: 'whiff', side: id, why: 'late' }); return; }
     m.hit(id, q, m.courseFor(s, xn));
+  };
+  /* 空ぶりのあと 打てない時間。やさしいは少し長め。同じ球で2回目からは、その球はもう打てない(でたらめな連打では返せない) */
+  P.whiffLock = function (s) { s.whiffN++; if (s.human && s.easy) return s.whiffN >= 2 ? 9 : CFG.LOCK_E; return CFG.LOCK; };
+  /* 必殺を「使う」と決める(ふつうの人だけ。満タンのとき、ゲージの帯をタップ)。次の「よい」以上の一打が 必殺になる */
+  P.arm = function (id) {
+    var s = this.S[id];
+    if (this.done || !s.manual || s.armed || s.gauge < 100) return false;
+    s.armed = true; this.ev.push({ k: 'armed', side: id }); return true;
   };
   P.courseFor = function (s, xn) {
     var m = this, foe = m.S[m.other(s.id)], sp = CFG.SPOTS;
@@ -152,7 +165,7 @@
 
   /* 打ち返しが決まった */
   P.hit = function (id, q, tx) {
-    var m = this, s = m.S[id], foe = m.S[m.other(id)], sh = m.shot, type = 'normal', g, strain = m.strain(s, sh), wasSpecial = sh.type === 'special', course = false;
+    var m = this, s = m.S[id], foe = m.S[m.other(id)], sh = m.shot, type = 'normal', g, strain = m.strain(s, sh), wasSpecial = sh.type === 'special', course = false, weak = false, g0 = s.gauge;
     if (wasSpecial && q !== 'perfect' && !(s.human && s.easy && q === 'good')) {   // 必殺は「かんぺき」でだけ返せる(やさしいモードは「よい」でも)
       s.swing = 0.001; s.lock = 9; m.ev.push({ k: 'blown', side: id, q: q }); return;
     }
@@ -160,9 +173,9 @@
     s.st[q]++; s.st.hits++;
     if (q === 'perfect') { s.st.streak++; if (s.st.streak > s.st.maxStreak) s.st.maxStreak = s.st.streak; } else s.st.streak = 0;
     if (wasSpecial) { s.st.spReturn++; s.gauge = Math.min(100, s.gauge + 30); }
-    g = CFG.GAUGE[q] * (s.sumi.length > foe.sumi.length ? CFG.BEHIND : 1) * (s.ai && s.ai.gauge != null ? s.ai.gauge : 1);
+    g = CFG.GAUGE[q] * (s.sumi.length > foe.sumi.length ? CFG.BEHIND : 1) * (s.ai && s.ai.gauge != null ? s.ai.gauge : 1) * (s.ai && s.ai.honki ? 1 + s.ai.honki * 0.5 * m.behind(s) : 1);
     if (s.human) {
-      if (s.gauge >= 100 && q !== 'oshii') type = 'special';
+      if (s.gauge >= 100 && q !== 'oshii' && (!s.manual || s.armed)) type = 'special';
       else if (sh.q === 'oshii' && sh.type !== 'serve' && q !== 'oshii') type = 'smash';
     } else {
       var pl = s.plan || { type: 'normal', tx: tx };
@@ -174,13 +187,16 @@
     }
     // 相手のいない側へ打てたら「いいコース!」(ゲージが多めにたまる)
     if (s.human && type !== 'special' && q !== 'oshii' && Math.abs(foe.x) > 0.25 && Math.abs(tx) > 0.3 && foe.x * tx < 0) { course = true; s.st.course++; g += CFG.COURSE; }
-    if (type === 'special') { s.gauge = 0; s.st.special++; } else s.gauge = Math.min(100, s.gauge + g);
-    if (s.ai && s.ai.spMax != null && s.st.special >= s.ai.spMax) s.gauge = 0;   // 相手の必殺は 1試合に spMax 回まで
+    // 相手の苦手な側へ打てたら「にがて!」(相手は ミスしやすい・ゲージも少し多め)
+    if (s.human && type !== 'special' && foe.ai && foe.ai.weak && Math.abs(tx) > 0.3 && ((foe.ai.weak === 'L') === (tx < 0))) { weak = true; s.st.weak++; g += 2; }
+    if (type === 'special') { s.gauge = 0; s.armed = false; s.st.special++; } else s.gauge = Math.min(100, s.gauge + g);
+    if (g0 < 100 && s.gauge >= 100) m.ev.push({ k: 'full', side: id });
+    if (s.ai && s.ai.spMax != null && s.st.special >= s.ai.spMax + (s.ai.honki ? m.behind(s) : 0)) s.gauge = 0;   // 相手の必殺は 1試合に spMax 回まで
     s.swing = 0.001; s.lunge = strain > 0.35 ? (m.shotX(sh, 1) + m.handOff(id) > s.x ? 1 : -1) * strain : 0;
     var hx = m.shotX(sh, Math.min(sh.u, 1)), nsh;
     nsh = m.launch(id, q, type, tx);
     nsh.x0 = hx;
-    m.ev.push({ k: 'hit', side: id, q: q, type: type, rally: m.rally, strain: strain, chance: type === 'smash' && s.human, ret: wasSpecial, course: course });
+    m.ev.push({ k: 'hit', side: id, q: q, type: type, rally: m.rally, strain: strain, chance: type === 'smash' && s.human, ret: wasSpecial, course: course, weak: weak });
   };
 
   P.point = function (loser, why) {
@@ -189,6 +205,7 @@
     if (s.sumi.length >= 4) s.st.was4 = true;
     if (sh && sh.type === 'special' && s.sumi.length >= s.max) w.st.spFinish++;
     m.phase = 'point'; m.pt = 0; m.pointNo++; m.lastLoser = loser; m.lastWhy = why; m.lateShown = false; s.mood = 'sad'; w.mood = 'joy'; s.st.streak = 0;
+    s.hurt = sh && (sh.type === 'special' || sh.type === 'smash') ? 1 : 0.5; s.armed = s.armed && s.gauge >= 100;
     m.ev.push({ k: 'point', loser: loser, why: why, mark: mark, n: s.sumi.length, rally: m.rally, special: !!(sh && sh.type === 'special') });
     if (s.sumi.length >= s.max) { m.decided = true; m.winner = m.other(loser); m.ev.push({ k: 'decided', winner: m.winner }); }   // 勝負が決まった(記録は ここで残す)
   };
@@ -202,8 +219,9 @@
       if (s.swing > 0) { s.swing += dt / 0.3; if (s.swing >= 1) s.swing = 0; }
       if (s.lock > 0) s.lock -= dt;
       if (s.lunge) { s.lunge *= Math.pow(0.02, dt); if (Math.abs(s.lunge) < 0.03) s.lunge = 0; }
+      if (s.hurt > 0 && m.phase !== 'point') s.hurt = 0;
       // 動く: 自分に向かう球があれば そこへ。なければ まん中へ ゆっくり戻る
-      if (m.phase === 'rally' && sh && sh.to === id) { tx = m.shotAimX(sh) + m.handOff(id); sp = (s.human ? (s.easy ? CFG.SPD_EASY : CFG.SPD) : (s.ai.spd || 0.8)); }
+      if (m.phase === 'rally' && sh && sh.to === id) { tx = m.shotAimX(sh) + m.handOff(id); sp = (s.human ? (s.easy ? CFG.SPD_EASY : CFG.SPD) : (s.ai.spd || 0.8) * (s.ai.honki ? 1 + 0.12 * s.ai.honki * Math.min(2, m.behind(s)) : 1)); }
       else { tx = 0; sp = CFG.RECENTER; }
       dx = tx - s.x; st = sp * dt;
       if (Math.abs(dx) <= st) { s.x = tx; s.run = Math.max(0, s.run - dt * 6); s.lean *= 0.8; }
@@ -226,10 +244,13 @@
         if (s.err == null) {
           T = sh.T0;
           if (s.bot) sig = s.bot.sig * Math.pow(CFG.T0 / T, 0.5);
-          else { sig = s.ai.sig * (1 + m.ease(s)) * Math.max(0.8, Math.pow(CFG.T0 / T, 0.85)) * (s.ai.tough ? 1 : 1 + 0.012 * m.rally); if (s.ai.weak && ((s.ai.weak === 'L') === (sh.x1 < -0.3)) && Math.abs(sh.x1) > 0.3) sig *= 1.9; if (sh.decoys || sh.type === 'curve') sig *= 1.15; }
+          else { var hk = s.ai.honki ? s.ai.honki * Math.min(2, m.behind(s)) : 0;   // 本気: 負けていると、速い球・長いラリー・必殺にも くずれにくくなる
+            sig = s.ai.sig * (1 + m.ease(s)) * Math.max(0.8, Math.pow(CFG.T0 / T, Math.max(0.2, (s.ai.calm != null ? s.ai.calm : 0.85) - 0.22 * hk))) * (s.ai.tough ? 1 : 1 + (s.ai.fat != null ? s.ai.fat : 0.012) * Math.max(0, 1 - 0.5 * hk) * m.rally);
+            if (hk && sh.type === 'special') sig *= Math.max(0.4, 1 - 0.25 * hk); if (s.ai.weak && ((s.ai.weak === 'L') === (sh.x1 < -0.3)) && Math.abs(sh.x1) > 0.3) sig *= (s.ai.weakK || 1.9); if (sh.decoys || sh.type === 'curve') sig *= 1.15; if (sh.type === 'special' && s.ai.spSig) sig *= s.ai.spSig; }
           s.err = m.gauss() * sig;
           if (s.bot && s.bot.fooled && (sh.decoys || sh.type === 'drop' || sh.type === 'lob') && m.rng() < s.bot.fooled) s.err -= 260;
         }
+        if (s.human && s.manual && s.gauge >= 100 && !s.armed && !(s.bot.sp === 'hold' && S[m.other(s.id)].gauge >= 75)) m.arm(s.id);
         if (s.lock <= 0 && m.dtOf(sh) >= s.err) {
           if (s.human) { m.tap(s.id, s.bot.aim ? (m.rng() < s.bot.aim ? (S[m.other(s.id)].x > 0.1 ? 0.1 : S[m.other(s.id)].x < -0.1 ? 0.9 : (m.rng() < 0.5 ? 0.1 : 0.9)) : m.rng()) : m.rng()); if (m.shot === sh && s.lock > 0) s.err = m.gauss() * 40 + 30; }
           else { var q = m.judge(s, sh, m.dtOf(sh)); if (q === 'early') { s.swing = 0.001; s.lock = 0.36; s.err = 999999; m.ev.push({ k: 'whiff', side: s.id, why: 'early' }); } else if (q !== 'late') m.hit(s.id, q, 0); else s.err = 999999; }
@@ -255,7 +276,7 @@
   P.result = function () {
     var m = this, a = m.S.A, b = m.S.B;
     return { win: m.winner === 'A', winner: m.winner, mySumi: a.sumi.length, oppSumi: b.sumi.length, perfect: a.st.perfect, good: a.st.good, oshii: a.st.oshii, maxRally: m.maxRally, time: m.time,
-      maxStreak: a.st.maxStreak, special: a.st.special, spReturn: a.st.spReturn, spFinish: a.st.spFinish, comeback: m.winner === 'A' && a.st.was4, sumiA: a.sumi.slice(), sumiB: b.sumi.slice(), points: m.pointNo, hits: a.st.hits, course: a.st.course };
+      maxStreak: a.st.maxStreak, special: a.st.special, spReturn: a.st.spReturn, spFinish: a.st.spFinish, comeback: m.winner === 'A' && a.st.was4, sumiA: a.sumi.slice(), sumiB: b.sumi.slice(), points: m.pointNo, hits: a.st.hits, course: a.st.course, weak: a.st.weak };
   };
 
   /* 今日の一番勝負の点数(分かりやすい足し算)。引きのばしても増えない: 速く勝つ・墨を受けない・かんぺきの「割合」が大きい */
@@ -285,6 +306,19 @@
     return { total: sum, parts: parts };
   }
 
+  /* 何人抜きの i 人目(0始まり)。長引きすぎないように、だんだん手ごわくする:
+     ・1人ごとに 相手のタイミングが鋭くなる(ふつう 7%・やさしい NUKI.kE)
+     ・NUKI.fastFrom 人目からは 球も速くなる
+     ・NUKI.noHeal 人を抜いたあとは、自分の墨が消えなくなる */
+  var NUKI = { kN: 0.93, kE: 0.87, fastFrom: 6, pace: 0.06, paceMin: 0.6, noHeal: 7, spd: 0.02, rallyMin: 0.38, rallyUp: 0.045 };
+  function nukiOpp(i, easy) {
+    var D = window.DATA, o = D.OPP[i % D.OPP.length], ai = {}, k, n = Math.max(0, i - NUKI.fastFrom + 1);
+    for (k in o.ai) ai[k] = o.ai[k];
+    ai.sig = o.ai.sig * Math.pow(easy ? NUKI.kE : NUKI.kN, i);
+    if (n > 0) { ai.pace = Math.max(NUKI.paceMin, 1 - NUKI.pace * n); ai.spd = (o.ai.spd || 0.8) * (1 + NUKI.spd * n); }
+    return { o: o, ai: ai, heal: i < NUKI.noHeal, rallyMin: NUKI.rallyMin, rallyUp: NUKI.rallyUp };
+  }
+
   /* 試し用: 絵なしで n 試合まわして、数字を出す */
   function sim(oppAi, n, bot, easy, seed) {
     var out = { n: n, wins: 0, time: 0, rally: 0, rallies: 0, maxRally: 0, mySumi: 0, oppSumi: 0, perfect: 0, hits: 0, special: 0, oppSp: 0, points: 0 }, i, m, r, guard, rng = seed ? window.STORE.rng(seed) : Math.random;
@@ -297,5 +331,5 @@
     out.winRate = out.wins / n; out.avgTime = out.time / n; out.avgRally = out.hits / out.points; out.avgSumi = out.mySumi / n; out.avgPerfect = out.perfect / n; out.avgSpecial = out.special / n; out.avgOppSp = out.oppSp / n;
     return out;
   }
-  window.ENGINE = { CFG: CFG, Match: Match, dailyScore: dailyScore, nukiScore: nukiScore, pfRate: pfRate, sim: sim, BOTS: { beginner: { sig: 115, aim: 0, fooled: 0.35 }, average: { sig: 64, aim: 0.5, fooled: 0.12 }, expert: { sig: 40, aim: 0.9, fooled: 0.03 } } };
+  window.ENGINE = { CFG: CFG, NUKI: NUKI, nukiOpp: nukiOpp, Match: Match, dailyScore: dailyScore, nukiScore: nukiScore, pfRate: pfRate, sim: sim, BOTS: { beginner: { sig: 115, aim: 0, fooled: 0.35 }, average: { sig: 64, aim: 0.5, fooled: 0.12 }, expert: { sig: 40, aim: 0.9, fooled: 0.03 } } };
 })();
