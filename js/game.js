@@ -310,7 +310,7 @@
     var lk = null, bp, inPt = m.phase === 'point', tt = G.t + (id === 'B' ? 1.3 : 0);
     if (sh && m.phase === 'rally') { bp = P(m.shotX(sh, Math.min(sh.u, sh.landU)), m.shotD(sh, sh.u), m.shotZ(sh, Math.min(sh.u, sh.landU))); lk = { x: clamp((bp.x - p.x) / 70, -1, 1) * (rot ? -1 : 1), y: clamp((bp.y - (p.gy - 94 * sc)) / 110, -1, 1) * (rot ? -1 : 1) }; }
     A.char(c, { face: s.look.face, kimono: s.look.kimono, paddle: s.look.paddle, sumi: (m.phase === 'point' && m.lastLoser === id && !G.petaDone) ? s.sumi.slice(0, -1) : s.sumi, scribble: s.look.scribble },
-      { t: tt, sw: s.swing, run: s.run, lean: s.lean, lunge: s.lunge, mood: ready ? 'joy0' : s.mood, glow: (s.manual ? s.armed : s.gauge >= 100) || ready, wind: wind,
+      { t: tt, sw: s.swing, run: s.run, lean: s.lean, lunge: s.lunge, mood: ready ? 'joy0' : s.mood, glow: (s.manual ? s.armed : s.gauge >= 100) || ready, kiri: s.manual ? s.armed : s.gauge >= 100, wind: wind,
         ready: (m.phase === 'rally' && sh && sh.to !== id) ? clamp((sh.u - 0.3) / 0.35, 0, 1) : m.phase === 'serve' && m.server !== id ? 0.6 : 0, after: G.aft[id] / 0.42, shake: G.shk[id] / 0.6, wob: G.wob[id] / 0.28,
         tired: (m.phase === 'point' || m.phase === 'serve') ? clamp((m.rally - 8) / 14, 0, 1) : 0, quirk: !s.human && !G.demo ? (G.o.B && G.o.B.oid) : null, breath: !(G.o && G.o.B && G.o.B.oid === 'yuki' && !s.human),
         look: lk, blink: (tt % 3.4) < 0.13, tele: tele, tk: tele ? clamp(sh.age / (tele === 'curve' ? 0.5 : 0.28), 0, 1) : 0, hurt: inPt && m.lastLoser === id ? s.hurt : 0, ht: inPt ? m.pt : 0 });
@@ -521,6 +521,26 @@
     ctx.restore();
   }
 
+  /* 必殺のカットイン: 「必殺!!」の字の高さに ななめの帯が入り、打つ人の きりっとした顔が 横からすべりこむ */
+  function cutIn(c, s, k) {
+    var m = G.m, rot = (m.twoP && c.side === 'B') ? PI : 0, cy = m.twoP ? (c.side === 'A' ? H * 0.61 : H * 0.39) : H * 0.285;
+    var kin = clamp(k / 0.16, 0, 1), kout = clamp((1 - k) / 0.14, 0, 1), o = 1 - (1 - kin) * (1 - kin), hh = 46 * o * kout, r = Math.min(38, W * 0.1), fx = -W / 2 + Math.max(r + 12, W * 0.15), g, i, sx;
+    if (hh < 1) return;
+    ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(rot); ctx.globalAlpha = kout;
+    g = ctx.createLinearGradient(0, -hh, 0, hh); g.addColorStop(0, 'rgba(120,14,30,.92)'); g.addColorStop(0.5, 'rgba(60,6,24,.9)'); g.addColorStop(1, 'rgba(120,14,30,.92)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-W, -hh + 7); ctx.lineTo(W, -hh - 7); ctx.lineTo(W, hh - 7); ctx.lineTo(-W, hh + 7); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-W, -hh + 7); ctx.lineTo(W, -hh - 7); ctx.moveTo(-W, hh + 7); ctx.lineTo(W, hh - 7); ctx.stroke();
+    ctx.save(); ctx.beginPath(); ctx.moveTo(-W, -hh + 7); ctx.lineTo(W, -hh - 7); ctx.lineTo(W, hh - 7); ctx.lineTo(-W, hh + 7); ctx.closePath(); ctx.clip();
+    ctx.strokeStyle = 'rgba(255,220,140,.35)'; ctx.lineWidth = 2;   // 横に流れる線
+    for (i = 0; i < 9; i++) { sx = ((i * 97 + G.t * 900) % (W + 160)) - W / 2 - 80; ctx.beginPath(); ctx.moveTo(sx, -hh + 8 + (i * 37) % Math.max(1, hh * 2 - 14)); ctx.lineTo(sx + 60 + (i % 3) * 30, -hh + 8 + (i * 37) % Math.max(1, hh * 2 - 14)); ctx.stroke(); }
+    ctx.translate(fx - (1 - o) * W * 0.5, 2);
+    ctx.fillStyle = '#fff8ea'; ctx.beginPath(); ctx.arc(0, 0, r * 1.2, 0, TAU); ctx.fill(); ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r * 1.17, 0, TAU); ctx.clip(); ctx.translate(0, r * 0.1); A.face(ctx, r * 0.94, s.look.face, 'kiri', { sumi: s.sumi, scribble: s.look.scribble, t: G.t }); ctx.restore();
+    ctx.fillStyle = '#fff'; sx = r * (0.3 + 0.12 * Math.sin(G.t * 20));   // きらっ
+    ctx.beginPath(); ctx.moveTo(r * 1.0, -r * 0.95 - sx); ctx.quadraticCurveTo(r * 1.0, -r * 0.95, r * 1.0 + sx, -r * 0.95); ctx.quadraticCurveTo(r * 1.0, -r * 0.95, r * 1.0, -r * 0.95 + sx); ctx.quadraticCurveTo(r * 1.0, -r * 0.95, r * 1.0 - sx, -r * 0.95); ctx.quadraticCurveTo(r * 1.0, -r * 0.95, r * 1.0, -r * 0.95 - sx); ctx.fill();
+    ctx.restore(); ctx.restore();
+  }
+
   function cineScene() {   // 必殺: 画面全体に 色と集中線
     var c = G.cine, m = G.m, s = m.S[c.side], p = P(s.x, sideD(c.side), 0.4), k = c.t / c.max, i, a, g, e = Math.sin(k * PI), cx = p.x, cy = p.y - 30 * p.s, R = Math.max(W, H) * 1.2, r0;
     ctx.save();
@@ -534,6 +554,7 @@
       ctx.beginPath(); ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); ctx.lineTo(Math.cos(a - 0.035) * R, Math.sin(a - 0.035) * R); ctx.lineTo(Math.cos(a + 0.035) * R, Math.sin(a + 0.035) * R); ctx.fill();
     }
     ctx.restore();
+    cutIn(c, s, k);
     if (Math.random() < 0.9) part(p.x + (Math.random() - 0.5) * 50, p.y - 20, 2, { v: 150, life: 0.5, cols: ['#ffd24a', '#ff8a3c', '#fff3b0'], r: 5, a: -PI / 2, spread: 1.4 });
   }
 

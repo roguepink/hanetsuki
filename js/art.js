@@ -90,7 +90,7 @@
     }
   }
   function lashes(c, ex, x, y, sz) {   // まつげ(女の子・お母さん)。目をあけている時だけ
-    if (ex !== 'n' || EYE.blink) return;
+    if ((ex !== 'n' && ex !== 'kiri') || EYE.blink) return;
     c.strokeStyle = INK; c.lineWidth = 0.045; c.lineCap = 'round';
     for (var i = -1; i <= 1; i += 2) { c.beginPath(); c.moveTo(i * (x + sz * 0.85) + EYE.lx * 0.05, y - sz * 0.95); c.lineTo(i * (x + sz * 1.55) + EYE.lx * 0.05, y - sz * 1.45); c.stroke(); }
   }
@@ -101,12 +101,14 @@
     else if (ex === 'sad') { c.strokeStyle = INK; c.lineWidth = 0.065; c.beginPath(); c.moveTo(-0.15, y + 0.07); c.quadraticCurveTo(-0.075, y - 0.06, 0, y + 0.03); c.quadraticCurveTo(0.075, y - 0.06, 0.15, y + 0.07); c.stroke(); }
     else if (ex === 'hit') { c.fillStyle = '#b8323a'; ell(c, 0, y + 0.03, 0.11, 0.095); c.fill(); c.fillStyle = '#ff9aa6'; ell(c, 0, y + 0.075, 0.06, 0.035); c.fill(); }   // 「えいっ」
     else if (ex === 'wow') { c.fillStyle = '#b8323a'; ell(c, 0, y + 0.04, 0.09, 0.12); c.fill(); }
+    else if (ex === 'kiri') { c.strokeStyle = INK; c.lineWidth = 0.07; c.beginPath(); c.moveTo(-0.15, y + 0.0); c.quadraticCurveTo(0.03, y + 0.13, 0.18, y - 0.07); c.stroke(); }   // にやっ
     else { c.strokeStyle = INK; c.lineWidth = 0.065; c.beginPath(); c.moveTo(-0.15, y - 0.035); c.quadraticCurveTo(0, y + 0.13, 0.15, y - 0.035); c.stroke(); }   // にこっ
   }
   function cheeks(c, col, x, y) { c.fillStyle = col || 'rgba(255,120,120,.42)'; ell(c, -x, y, 0.17, 0.115); c.fill(); ell(c, x, y, 0.17, 0.115); c.fill(); }
   function brows(c, ex, w, col, y) {   // 短くて丸い まゆ
     c.strokeStyle = col || INK; c.lineWidth = 0.05 * (w || 1); c.lineCap = 'round';
     var d = ex === 'sad' ? 0.08 : ex === 'hit' ? -0.07 : 0, i; y = y == null ? -0.3 : y;
+    if (ex === 'kiri') { c.lineWidth = 0.09; for (i = -1; i <= 1; i += 2) { c.beginPath(); c.moveTo(i * 0.6, y - 0.1); c.lineTo(i * 0.24, y + 0.05); c.stroke(); } return; }   // きりっとした まゆ
     for (i = -1; i <= 1; i += 2) { c.beginPath(); c.moveTo(i * 0.52, y + 0.02 + d); c.quadraticCurveTo(i * 0.4, y - 0.05, i * 0.27, y - 0.01 - d); c.stroke(); }
   }
   function headPath(c) {   // 少し下ぶくれの輪郭(ほっぺが ふっくら)
@@ -177,6 +179,7 @@
       ears(c, d.skin); headBase(c, d.skin);
       c.fillStyle = d.hair; c.beginPath(); c.moveTo(-1.04, 0); c.bezierCurveTo(-1.12, -1.25, 1.12, -1.25, 1.04, 0); c.lineTo(0.9, -0.3); c.quadraticCurveTo(0, -0.8, -0.9, -0.3); c.closePath(); c.fill();
       tsuya(c, -0.34, -0.9, 0.3, 0.07, -0.28, 0.5);
+      if (ex === 'kiri') brows(c, ex, 1, '#a8a29a', -0.34);
       eyes(c, ex === 'n' ? 'joy' : ex, 0.37, 0.02, 0.1);
       c.strokeStyle = '#b0703a'; c.lineWidth = 0.045; c.fillStyle = 'rgba(255,255,255,.16)'; circ(c, -0.37, 0.02, 0.25); c.fill(); c.stroke(); circ(c, 0.37, 0.02, 0.25); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-0.12, 0); c.lineTo(0.12, 0); c.stroke();
       cheeks(c, 'rgba(255,120,130,.52)', 0.64, 0.36); mouth(c, ex, 0.47);
@@ -185,7 +188,7 @@
       ears(c, d.skin); headBase(c, d.skin);
       c.strokeStyle = d.hair; c.lineWidth = 0.09; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, -0.93); c.bezierCurveTo(-0.1, -1.4, 0.4, -1.4, 0.26, -1.08); c.stroke();
       c.beginPath(); c.moveTo(-0.2, -0.9); c.quadraticCurveTo(-0.3, -1.1, -0.16, -1.14); c.stroke();
-      eyes(c, ex, 0.4, 0.14, 0.135); cheeks(c, 'rgba(255,110,120,.55)', 0.64, 0.43); mouth(c, ex, 0.52);
+      if (ex === 'kiri') brows(c, ex, 1, d.hair, -0.14); eyes(c, ex, 0.4, 0.14, 0.135); cheeks(c, 'rgba(255,110,120,.55)', 0.64, 0.43); mouth(c, ex, 0.52);
     },
     sheep: function (c, d, ex) {
       var i, a;
@@ -195,7 +198,7 @@
       c.fillStyle = d.hair; for (i = 0; i < 5; i++) { circ(c, -0.5 + i * 0.25, -0.62 - (i % 2) * 0.06, 0.24); c.fill(); }
       c.strokeStyle = '#d9a05a'; c.lineWidth = 0.13; c.lineCap = 'round';
       c.beginPath(); c.arc(-0.92, -0.5, 0.22, PI * 0.2, PI * 1.6); c.stroke(); c.beginPath(); c.arc(0.92, -0.5, 0.22, PI * 1.4, PI * 2.8); c.stroke();
-      eyes(c, ex, 0.36, 0.05, 0.12); cheeks(c, 'rgba(255,130,140,.52)', 0.58, 0.34);
+      if (ex === 'kiri') brows(c, ex, 1, '#b98a4a', -0.2); eyes(c, ex, 0.36, 0.05, 0.12); cheeks(c, 'rgba(255,130,140,.52)', 0.58, 0.34);
       c.fillStyle = '#e08a8a'; c.beginPath(); c.moveTo(-0.09, 0.26); c.lineTo(0.09, 0.26); c.lineTo(0, 0.36); c.closePath(); c.fill();
       mouth(c, ex, 0.5);
     },
@@ -423,7 +426,7 @@
     c.fillStyle = k.obi; c.fillRect(-19.5, -44, 39, 10); c.fillStyle = 'rgba(0,0,0,.14)'; c.fillRect(-19.5, -37, 39, 3);
     c.fillStyle = shade(k.obi.charAt(0) === '#' && k.obi.length === 7 ? k.obi : '#ffd24a', -0.25); c.fillRect(-3, -42, 6, 6);
     // 頭(羽根のほうへ 少し向く。しょんぼりは うつむく)
-    ex = hk > 0.2 ? 'ko' : mood === 'joy' ? 'joy' : mood === 'sad' ? 'sad' : (sw > 0.05 && sw < 0.8) ? 'hit' : mood === 'wow' ? 'wow' : 'n';
+    ex = hk > 0.2 ? 'ko' : mood === 'joy' ? 'joy' : mood === 'sad' ? 'sad' : (sw > 0.05 && sw < 0.8) ? 'hit' : mood === 'wow' ? 'wow' : (pose.kiri || tele === 'special') ? 'kiri' : 'n';
     c.save(); c.translate(lk.x * 2.2, -86 + lk.y * 1.4 + (mood === 'sad' ? 3 : 0)); c.rotate(-lean * 0.08 + lk.x * 0.06 + (mood === 'sad' ? 0.1 * Math.sin(t * 1.6) : 0) - back * 0.5 + headR + Math.sin(t * 26) * 0.24 * shake);   // shake = 首をふる(あわてて 打てないとき)
     A.face(c, 30, look.face, ex, { sumi: look.sumi, scribble: look.scribble, popI: pose.popI, popK: pose.popK, t: t, blink: pose.blink, lx: lk.x, ly: lk.y });
     c.restore();
