@@ -6,22 +6,39 @@
 
   function blankStats() { return { wins: 0, perfects: 0, maxRally: 0, flawless: 0, spFinish: 0, spReturn: 0, comeback: 0, maxStreak: 0, beat: {}, vs: 0, scribble: 0, share: 0, challenge: 0, sheepWin: 0, normalWin: 0, dailyBest: 0 }; }
   function newPlayer(name, face) {
-    return { id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), name: name, face: face || 'boy', kimono: 'k_muji', paddle: 'p_hinode1', hane: 'h0', easy: null, stars: {}, daily: {} };
+    return { id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), name: name, face: face || 'boy', kimono: 'k_muji', paddle: 'p_hinode1', hane: 'h0', easy: null, stars: {}, daily: {}, nuki: null };
   }
   function fresh() {
     var p = newPlayer('わたし', 'boy');
     return { v: 1, cur: p.id, players: [p], own: { paddle: ['p_hinode1'], hane: ['h0'], kimono: ['k_muji', 'k_ai'], bg: ['jinja'] }, bags: 0, stamps: {}, stats: blankStats(), set: { sfx: true, bgm: true, shake: true }, seen: {} };
   }
+  /* 古い・欠けた記録を 今の形に直す(足りない欄を足す。星は 0=なし 1=銀(やさしい) 2=金(ふつう)) */
+  function fixPlayer(p, i) {
+    var b = newPlayer('わたし', 'boy'), k, a, j;
+    if (!p || typeof p !== 'object') return b;
+    for (k in b) if (!(k in p) || (p[k] === undefined)) p[k] = k === 'id' ? b.id + i : b[k];
+    if (typeof p.name !== 'string' || !p.name) p.name = 'わたし';
+    if (!p.stars || typeof p.stars !== 'object') p.stars = {};
+    if (!p.daily || typeof p.daily !== 'object') p.daily = {};
+    for (k in p.stars) { a = p.stars[k]; if (!a || !a.length) { p.stars[k] = [0, 0, 0]; continue; } for (j = 0; j < 3; j++) a[j] = a[j] === true ? (p.easy === false ? 2 : 1) : (a[j] === 2 ? 2 : a[j] === 1 ? 1 : 0); a.length = 3; }
+    for (k in p.daily) if (!p.daily[k] || typeof p.daily[k].score !== 'number') delete p.daily[k];
+    if (p.nuki && typeof p.nuki.score !== 'number') p.nuki = null;
+    return p;
+  }
   ST.load = function () {
     var raw = null, o;
     try { raw = localStorage.getItem(D.SAVE_KEY); } catch (e) { raw = mem; }
     try { o = raw ? JSON.parse(raw) : null; } catch (e2) { o = null; }
-    if (!o || !o.players || !o.players.length) o = fresh();
+    if (!o || typeof o !== 'object' || !o.players || !o.players.length) o = fresh();
     var b = fresh(), k;
-    for (k in b) if (!(k in o)) o[k] = b[k];
-    for (k in b.stats) if (!(k in o.stats)) o.stats[k] = b.stats[k];
-    for (k in b.own) if (!o.own[k]) o.own[k] = b.own[k];
-    for (k in b.set) if (!(k in o.set)) o.set[k] = b.set[k];
+    try {
+      for (k in b) if (!(k in o) || o[k] == null || (typeof b[k] === 'object' && typeof o[k] !== 'object')) o[k] = b[k];
+      for (k in b.stats) if (typeof o.stats[k] !== typeof b.stats[k]) o.stats[k] = b.stats[k];
+      for (k in b.own) if (!o.own[k] || !o.own[k].length) o.own[k] = b.own[k];
+      for (k in b.set) if (!(k in o.set)) o.set[k] = b.set[k];
+      if (typeof o.bags !== 'number' || !(o.bags >= 0)) o.bags = 0;
+      o.players = o.players.map(fixPlayer);
+    } catch (e3) { o = fresh(); }
     S = o; ST.S = S; return S;
   };
   ST.save = function () { var t = JSON.stringify(S); mem = t; try { localStorage.setItem(D.SAVE_KEY, t); } catch (e) {} };
@@ -33,23 +50,28 @@
   };
   ST.oppLook = function (o) { return { face: o.face, kimono: D.find(D.KIMONO, o.kimono), paddle: D.find(D.PADDLES, o.paddle), hane: D.find(D.HANE, o.hane) }; };
   ST.starsOf = function (p) { var n = 0, k, i; for (k in p.stars) for (i = 0; i < 3; i++) if (p.stars[k][i]) n++; return n; };
+  ST.goldOf = function (p) { var n = 0, k, i; for (k in p.stars) for (i = 0; i < 3; i++) if (p.stars[k][i] === 2) n++; return n; };
   ST.topRank = function (p) { var top = -1; D.OPP.forEach(function (o, i) { if (p.stars[o.id] && p.stars[o.id][0]) top = i; }); return top; };
   ST.unlockedUpTo = function (p) {   // ここまでの相手に挑める(前の相手に勝つと次が開く。ひみつの相手は横綱に勝つと出る)
     var n = 0; for (var i = 0; i < D.OPP.length; i++) { if (p.stars[D.OPP[i].id] && p.stars[D.OPP[i].id][0]) n = i + 1; else break; } return Math.min(n, D.OPP.length - 1);
   };
   ST.itemsOwned = function () { return S.own.paddle.length + S.own.hane.length + S.own.kimono.length; };
   ST.dateKey = function (off) { var d = new Date(Date.now() + (off || 0) * 864e5); return '' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); };
+  ST.dateShort = function (key) { return parseInt(key.slice(4, 6), 10) + '/' + parseInt(key.slice(6, 8), 10); };
   ST.dateLabel = function (key) { return parseInt(key.slice(4, 6), 10) + '月' + parseInt(key.slice(6, 8), 10) + '日'; };
   ST.statsView = function () {
     var v = {}, k, days = {}, best = 0, stars = 0;
     for (k in S.stats) v[k] = S.stats[k];
     S.players.forEach(function (p) { stars = Math.max(stars, ST.starsOf(p)); for (var d in p.daily) { days[d] = 1; best = Math.max(best, p.daily[d].score || 0); } });
+S.players.forEach(function (p) { v.gold = Math.max(v.gold || 0, ST.goldOf(p)); if (p.nuki) v.nuki = Math.max(v.nuki || 0, p.nuki.n); });
+    v.gold = v.gold || 0; v.nuki = v.nuki || 0;
     v.stars = stars; v.dailyDays = Object.keys(days).length; v.dailyBest = best; v.players = S.players.length; v.items = ST.itemsOwned();
     return v;
   };
-  ST.checkStamps = function () {   // 新しく押されたスタンプを返す(1つにつき 福袋1つ)
+  ST.checkStamps = function (noBag) {   // 新しく押されたスタンプを返す(ごほうびの福袋は、何こ押しても 1回に1こまで。noBag のときは 呼んだ側で数える)
     var v = ST.statsView(), got = [];
-    D.STAMPS.forEach(function (s) { if (!S.stamps[s.id]) { var ok = false; try { ok = s.t(v); } catch (e) {} if (ok) { S.stamps[s.id] = ST.dateKey(0); S.bags++; got.push(s); } } });
+    D.STAMPS.forEach(function (s) { if (!S.stamps[s.id]) { var ok = false; try { ok = s.t(v); } catch (e) {} if (ok) { S.stamps[s.id] = ST.dateKey(0); got.push(s); } } });
+    if (got.length && !noBag) S.bags++;
     if (got.length) ST.save();
     return got;
   };

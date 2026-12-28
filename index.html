@@ -31,6 +31,7 @@
   <div id="modal" class="hidden"></div>
   <div id="toast"></div>
 </div>
+<div id="rot">スマホを 縦にして<br>遊んでね</div>
 <noscript><p style="padding:20px;color:#fff">このゲームは JavaScript をオンにすると遊べます。</p></noscript>
 <script src="js/assets.js"></script>
 <script src="js/data.js"></script>
@@ -69,6 +70,8 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     desc: '羽根が丸に重なったらタップ。それだけで打ち合える、お正月のはねつきです。ミスするたびに顔に墨の落書きが入り、5つで負け。くせのある15人の番付を勝ち上がるもよし、1台のスマホを向かい合って持って、ふたりで勝負するもよし。',
     points: ['指1本・タップだけ。子どもからお年寄りまで、説明なしで遊べる「やさしい」モードつき', 'ふたりで対戦は、勝った人が 負けた人の顔に 指で落書きできる', '毎日かわる「今日の一番勝負」と、家族の番付で 点数を競える', '羽子板・羽根・着物は 遊ぶだけで全部そろう。お金はいっさいかからない'],
     shots: ['shots/1.jpg', 'shots/2.jpg', 'shots/3.jpg', 'shots/4.jpg'], badges: ['無料', '広告なし', '登録なし'], onPlay: function () { if (window.UI) UI.onGateClose(); } };
+  // 挑戦状のリンク(#c=日付-点数)で開いた人には、はじめの画面で それを知らせる
+  (function () { var cm = /c=(\d{8})-(\d{1,5})/.exec(location.hash || ''); if (cm) window.INSTALL_GATE.tagline = parseInt(cm[2], 10) + '点の挑戦状が とどいています。こえられるかな?'; })();
 </script>
 <script src="install.js"></script>
 </body>

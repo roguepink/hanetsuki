@@ -1532,9 +1532,12 @@
       if (y > H + 12) continue;
       w = (5 + 44 * f) * (W / 360);
       x = cx + ((i % 2) ? -1 : 1) * 20 * f * (W / 360);
-      fillEll(c, x + w * 0.04, y + w * 0.06, w, w * 0.3, rgba('#55604a', 0.30));
-      fillEll(c, x, y, w, w * 0.29, rgba('#a4ab98', 0.62));
-      fillEll(c, x - w * 0.12, y - w * 0.04, w * 0.72, w * 0.17, rgba('#bcc2ae', 0.5));
+      // 四角い敷石(羽根の影と まぎれないように、角ばった形・明るい色・ふちどり)
+      k = w * 0.3;
+      c.beginPath(); c.moveTo(x - w * 0.82, y - k); c.lineTo(x + w * 0.82, y - k); c.lineTo(x + w, y + k); c.lineTo(x - w, y + k); c.closePath();
+      c.fillStyle = rgba('#d9d2b4', 0.9); c.fill();
+      c.lineWidth = Math.max(1, w * 0.05); c.strokeStyle = rgba('#6d7352', 0.75); c.stroke();
+      c.beginPath(); c.moveTo(x - w * 0.86, y - k * 0.1); c.lineTo(x + w * 0.9, y + k * 0.1); c.strokeStyle = rgba('#8d8f70', 0.35); c.stroke();
     }
     blobs(c, W, H, hz, 135, 14, '#f8ffb8', 0.15, false);
     for (i = 0; i < 40; i++) { // 落ち葉

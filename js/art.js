@@ -22,22 +22,27 @@
   /* ───────── 墨の落書き ───────── */
   function spiral(cx, cy, r, turns, dir) { var p = [], n = 26, i, a, q; for (i = 0; i <= n; i++) { q = i / n; a = q * turns * TAU; p.push(cx + Math.cos(a) * r * q * dir, cy + Math.sin(a) * r * q); } return p; }
   function ring(cx, cy, r) { var p = [], i, a; for (i = 0; i <= 22; i++) { a = -0.6 + i / 22 * (TAU + 0.5); p.push(cx + Math.cos(a) * r * (1 + 0.06 * Math.sin(i)), cy + Math.sin(a) * r * 0.95); } return p; }
+  function wavy(cx, cy, r, n, amp) { var p = [], i, a; for (i = 0; i <= 44; i++) { a = i / 44 * TAU; p.push(cx + Math.cos(a) * r * (1 + amp * Math.sin(n * a)), cy + Math.sin(a) * r * (1 + amp * Math.sin(n * a))); } return p; }
+  /* どれも 遠くからでも分かる 大きい絵にする(小さい点だけの絵は 使わない) */
   var MARKS = {
-    maruL: function () { return [ring(-0.36, -0.02, 0.29)]; },
-    maruR: function () { return [ring(0.36, -0.02, 0.29)]; },
-    batsuL: function () { return [[-0.74, 0.14, -0.4, 0.5], [-0.4, 0.13, -0.75, 0.5]]; },
-    batsuR: function () { return [[0.74, 0.14, 0.4, 0.5], [0.4, 0.13, 0.75, 0.5]]; },
-    uzuL: function () { return [spiral(-0.57, 0.32, 0.25, 2.2, 1)]; },
-    uzuR: function () { return [spiral(0.57, 0.32, 0.25, 2.2, -1)]; },
-    hige: function () { return [[-0.04, 0.27, -0.25, 0.2, -0.45, 0.27, -0.6, 0.18, -0.62, 0.06], [0.04, 0.27, 0.25, 0.2, 0.45, 0.27, 0.6, 0.18, 0.62, 0.06]]; },
-    neko: function () { return [[-0.2, 0.22, -0.8, 0.08], [-0.2, 0.28, -0.84, 0.3], [-0.2, 0.34, -0.78, 0.5], [0.2, 0.22, 0.8, 0.08], [0.2, 0.28, 0.84, 0.3], [0.2, 0.34, 0.78, 0.5]]; },
-    mayu: function () { return [[-0.66, -0.34, -0.36, -0.44, 0, -0.36, 0.36, -0.44, 0.66, -0.34], [-0.62, -0.28, -0.3, -0.38, 0, -0.31, 0.3, -0.38, 0.62, -0.28]]; },
-    deko: function () { return [[-0.4, -0.56, -0.13, -0.6, 0.13, -0.55, 0.4, -0.6], [-0.33, -0.7, -0.1, -0.74, 0.12, -0.69, 0.33, -0.73]]; },
-    hoshi: function () { var p = [], i, a, r; for (i = 0; i <= 10; i++) { a = -PI / 2 + i * PI / 5; r = i % 2 ? 0.09 : 0.22; p.push(Math.cos(a) * r, -0.62 + Math.sin(a) * r); } return [p]; },
-    ago: function () { return [[-0.32, 0.62, -0.24, 0.84, -0.14, 0.66, -0.05, 0.9, 0.05, 0.66, 0.15, 0.88, 0.24, 0.64, 0.32, 0.8]]; },
-    beni: function () { return [ring(0, 0.46, 0.1), ring(0, 0.46, 0.04), [0.34, 0.6, 0.36, 0.62]]; }
+    megane: function () { return [ring(-0.37, -0.02, 0.3), ring(0.37, -0.02, 0.3), [-0.09, -0.08, 0, -0.13, 0.09, -0.08], [-0.66, -0.08, -0.98, -0.2], [0.66, -0.08, 0.98, -0.2]]; },
+    maruL: function () { return [ring(-0.36, -0.02, 0.31)]; },
+    maruR: function () { return [ring(0.36, -0.02, 0.31)]; },
+    batsuL: function () { return [[-0.8, 0.12, -0.38, 0.56], [-0.38, 0.11, -0.81, 0.56]]; },
+    batsuR: function () { return [[0.8, 0.12, 0.38, 0.56], [0.38, 0.11, 0.81, 0.56]]; },
+    uzuL: function () { return [spiral(-0.58, 0.33, 0.29, 2.4, 1)]; },
+    uzuR: function () { return [spiral(0.58, 0.33, 0.29, 2.4, -1)]; },
+    hige: function () { return [[-0.03, 0.26, -0.24, 0.2, -0.46, 0.3, -0.66, 0.2, -0.72, 0.03, -0.6, -0.04, -0.52, 0.06], [0.03, 0.26, 0.24, 0.2, 0.46, 0.3, 0.66, 0.2, 0.72, 0.03, 0.6, -0.04, 0.52, 0.06]]; },
+    neko: function () { return [[-0.18, 0.2, -0.86, 0.04], [-0.18, 0.27, -0.9, 0.28], [-0.18, 0.34, -0.84, 0.52], [0.18, 0.2, 0.86, 0.04], [0.18, 0.27, 0.9, 0.28], [0.18, 0.34, 0.84, 0.52], [-0.08, 0.16, 0.08, 0.16, 0, 0.25, -0.08, 0.16]]; },
+    mayu: function () { return [[-0.7, -0.32, -0.36, -0.46, 0, -0.36, 0.36, -0.46, 0.7, -0.32], [-0.66, -0.25, -0.32, -0.39, 0, -0.3, 0.32, -0.39, 0.66, -0.25], [-0.6, -0.2, -0.3, -0.33, 0, -0.25, 0.3, -0.33, 0.6, -0.2]]; },
+    heno: function () { return [[-0.7, -0.28, -0.44, -0.56, -0.12, -0.32], [-0.66, -0.2, -0.44, -0.46, -0.16, -0.26], [0.12, -0.32, 0.44, -0.56, 0.7, -0.28], [0.16, -0.26, 0.44, -0.46, 0.66, -0.2]]; },
+    guru: function () { return [spiral(-0.4, -0.42, 0.2, 2.2, 1), spiral(0.4, -0.42, 0.2, 2.2, -1)]; },
+    hoshi: function () { var p = [], i, a, r; for (i = 0; i <= 10; i++) { a = -PI / 2 + i * PI / 5; r = i % 2 ? 0.12 : 0.28; p.push(Math.cos(a) * r, -0.66 + Math.sin(a) * r); } return [p]; },
+    hanamaru: function () { return [spiral(0, -0.66, 0.19, 2.3, 1), wavy(0, -0.66, 0.26, 7, 0.14)]; },
+    ago: function () { return [[-0.42, 0.6, -0.32, 0.9, -0.2, 0.66, -0.08, 0.98, 0.04, 0.66, 0.16, 0.96, 0.28, 0.64, 0.42, 0.86]]; },
+    yagi: function () { return [[-0.2, 0.66, 0.2, 0.66], [-0.16, 0.68, -0.08, 1.0, 0, 1.14], [0, 0.68, 0, 1.14], [0.16, 0.68, 0.08, 1.0, 0, 1.14]]; }
   };
-  A.MARK_AT = { maruL: [-0.36, -0.02], maruR: [0.36, -0.02], batsuL: [-0.57, 0.32], batsuR: [0.57, 0.32], uzuL: [-0.57, 0.32], uzuR: [0.57, 0.32], hige: [0, 0.2], neko: [0, 0.28], mayu: [0, -0.37], deko: [0, -0.64], hoshi: [0, -0.62], ago: [0, 0.76], beni: [0, 0.46] };
+  A.MARK_AT = { megane: [0, -0.02], maruL: [-0.36, -0.02], maruR: [0.36, -0.02], batsuL: [-0.58, 0.33], batsuR: [0.58, 0.33], uzuL: [-0.58, 0.33], uzuR: [0.58, 0.33], hige: [0, 0.2], neko: [0, 0.28], mayu: [0, -0.34], heno: [0, -0.38], guru: [0, -0.42], hoshi: [0, -0.66], hanamaru: [0, -0.66], ago: [0, 0.78], yagi: [0, 0.88] };
   function strokePoly(c, p) { c.beginPath(); c.moveTo(p[0], p[1]); for (var i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke(); }
   // 墨の線。うすい白のふちを付けて、どんな色の顔でも見えるようにする
   function inkStrokes(c, strokes, w) {
@@ -318,10 +323,17 @@
 
   /* ───────── キャラ ─────────  足もとが原点・高さ 約110。正面向きの紙人形ふう。
      look: { face, kimono, paddle, sumi, scribble }  pose: { sw: ふり(0〜1), lean, run, mood, lunge(-1〜1), t, glow, popI, popK } */
+  /* ふりの角度(腕の向き。上が PI/2)。ふりかぶり 2.5 → 一気にふりぬき → ゆっくり戻る */
+  function swingTh(sw) {
+    var q;
+    if (sw < 0.2) { q = sw / 0.2; return 2.5 - 3.2 * (1 - (1 - q) * (1 - q)); }
+    if (sw < 0.5) { q = (sw - 0.2) / 0.3; return -0.7 - 0.5 * q; }
+    q = (sw - 0.5) / 0.5; q = q * q * (3 - 2 * q); return -1.2 + 1.8 * q;
+  }
   A.char = function (c, look, pose) {
     pose = pose || {};
     var t = pose.t || 0, run = pose.run || 0, sw = pose.sw || 0, lean = pose.lean || 0, lunge = pose.lunge || 0;
-    var mood = pose.mood || 'n', k = look.kimono, bob, th, ex, f1, f2, hx, hy, g;
+    var mood = pose.mood || 'n', k = look.kimono, bob, th, ex, f1, f2, hx, hy, g, wind = pose.wind || 0, hitK = sw > 0 && sw < 0.5 ? Math.sin(PI * sw / 0.5) : 0, reach, a0, gi, gt;
     bob = run ? Math.abs(Math.sin(t * 16)) * 3 * run : Math.sin(t * 3) * 1.1;
     if (mood === 'joy') bob = Math.abs(Math.sin(t * 9)) * 9;
     c.save();
@@ -329,7 +341,7 @@
     f1 = run ? Math.sin(t * 16) * 5 * run : 0; f2 = -f1;
     c.fillStyle = '#fff'; ell(c, -9 + f1 * 0.6, -3 - Math.max(0, f1) * 0.7, 7, 4); c.fill(); ell(c, 9 + f2 * 0.6, -3 - Math.max(0, f2) * 0.7, 7, 4); c.fill();
     c.fillStyle = '#c8281e'; c.fillRect(-12 + f1 * 0.6, -4.5 - Math.max(0, f1) * 0.7, 6, 1.6); c.fillRect(6 + f2 * 0.6, -4.5 - Math.max(0, f2) * 0.7, 6, 1.6);
-    c.translate(lunge * 10, -bob); c.rotate(lean * 0.16 + lunge * 0.2);
+    c.translate(lunge * 10 + hitK * 4, -bob - hitK * 3); c.rotate(lean * 0.16 + lunge * 0.2 + hitK * 0.13 - (sw > 0 ? 0 : wind * 0.07));   // 打つとき 体も少し前へ
     if (mood === 'sad') c.translate(0, 3);
     // 左そで(画面の左)
     g = A.kimonoFill(c, k);
@@ -347,9 +359,17 @@
     A.face(c, 27, look.face, ex, { sumi: look.sumi, scribble: look.scribble, popI: pose.popI, popK: pose.popK, t: t });
     c.restore();
     // 右うで+羽子板
-    if (sw > 0) { th = sw < 0.3 ? 0.6 + (sw / 0.3) * 1.5 : sw < 0.6 ? 2.1 - ((sw - 0.3) / 0.3) * 3.0 : -0.9 + ((sw - 0.6) / 0.4) * 1.5; }
+    if (sw > 0) th = swingTh(sw);
+    else if (wind > 0 && mood !== 'joy' && mood !== 'sad') th = Math.max(mood === 'joy0' ? 1.75 : 0, 0.6 + 1.9 * wind * wind * (3 - 2 * wind));   // 羽根が近づくと ふりかぶる
     else th = mood === 'joy' ? 1.2 + Math.sin(t * 9) * 0.3 : mood === 'sad' ? -0.9 : mood === 'joy0' ? 1.75 + Math.sin(t * 14) * 0.12 : 0.6 + Math.sin(t * 3) * 0.05;   // joy0 = 強打のかまえ(羽子板を高く)
-    hx = 15 + Math.cos(th) * 19 + lunge * 6; hy = -55 - Math.sin(th) * 19;
+    reach = 19 + 7 * hitK;
+    hx = 15 + Math.cos(th) * reach + lunge * 6; hy = -55 - Math.sin(th) * reach;
+    if (sw > 0 && sw < 0.5) {   // ふりぬいた あと: 弧の残像と、うすい羽子板
+      a0 = swingTh(Math.max(0.0001, sw - 0.16)); if (sw < 0.16) a0 = 2.5;
+      c.save(); c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,' + (0.5 * (1 - sw / 0.5)) + ')'; c.lineWidth = 15; c.beginPath(); c.arc(15, -55, reach + 30, -a0, -th); c.stroke();
+      c.strokeStyle = 'rgba(255,236,150,' + (0.45 * (1 - sw / 0.5)) + ')'; c.lineWidth = 5; c.beginPath(); c.arc(15, -55, reach + 46, -a0, -th); c.stroke(); c.restore();
+      for (gi = 3; gi >= 1; gi--) { gt = sw - 0.03 * gi <= 0 ? 2.5 : swingTh(sw - 0.03 * gi); c.save(); c.globalAlpha = 0.3 - gi * 0.07; c.translate(15 + Math.cos(gt) * reach, -55 - Math.sin(gt) * reach); c.rotate(PI / 2 - gt); A.paddle(c, look.paddle, 1); c.restore(); }
+    }
     c.fillStyle = g; c.beginPath(); c.moveTo(13, -59); c.lineTo(19, -48); c.lineTo(hx + 4, hy + 7); c.lineTo(hx - 3, hy - 5); c.closePath(); c.fill();
     c.save(); c.translate(hx, hy); c.rotate(PI / 2 - th + (lunge * 0.3));
     if (pose.glow) { c.fillStyle = 'rgba(255,210,60,' + (0.35 + 0.25 * Math.sin(t * 12)) + ')'; ell(c, 0, -30, 26, 34); c.fill(); }

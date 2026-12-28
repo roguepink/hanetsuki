@@ -983,5 +983,6 @@
     return a;
   };
 
+  SND.now = function () { return cur ? cur.kind + ':' + cur.name : null; };   // 今の音楽(試し用: 'file:title'=曲のファイル / 'synth:title'=自作の音楽)
   W.SND = SND;
 })();

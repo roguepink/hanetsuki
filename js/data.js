@@ -41,7 +41,7 @@
     { id: 'shishi', name: '獅子舞 ししまる', boss: true, bg: 'ennichi', kuse: '【ボス】かみつき強打と、だましの ゆる球', hint: '強打のかまえでも、ゆるい球のときがある',
       face: { style: 'shishi' }, kimono: 'k_karakusa', paddle: 'p_kin1', hane: 'h4',
       ai: { sig: 80, spd: 0.8, acc: 0.45, smash: 0.35, feint: 0.25, gauge: 0.45 }, goal: { k: 'special', n: 1 } },
-    { id: 'kururi', name: 'こま名人 くるり', bg: 'take', kuse: 'くるっと曲がる魔球', hint: '魔球は とちゅうで向きが変わる。あわてず タップ',
+    { id: 'kururi', name: 'こま名人 くるり', bg: 'ennichi', kuse: 'くるっと曲がる魔球', hint: '魔球は とちゅうで向きが変わる。あわてず タップ',
       face: { style: 'boy', skin: '#ffd2a6', hair: '#3b2a55', topknot: true }, kimono: 'k_mizutama', paddle: 'p_koma1', hane: 'h5',
       ai: { sig: 74, spd: 0.85, acc: 0.5, curve: 0.45, gauge: 0.45 }, goal: { k: 'rally', n: 12 } },
     { id: 'sensei', name: '書き初め先生', bg: 'jinja', kuse: 'ねらいが正確。左右にふってくる', hint: 'かんぺきで打ち返せば 相手もくずれる',
@@ -62,7 +62,7 @@
     { id: 'fuku', name: '福の神 ふくふく', bg: 'ennichi', kuse: '必殺ゲージが すぐたまる', hint: '必殺は「かんぺき」でだけ打ち返せる',
       face: { style: 'fuku' }, kimono: 'k_kin', paddle: 'p_tai1', hane: 'h11',
       ai: { sig: 56, spd: 0.9, acc: 0.6, lob: 0.15, smash: 0.2, gauge: 1.7, spMax: 5 }, goal: { k: 'spreturn', n: 1 } },
-    { id: 'rival', name: '影の羽子板師 くろがね', bg: 'take', kuse: '分身・魔球・強打。なんでも打つ', hint: 'かまえを見て、次の球を読もう',
+    { id: 'rival', name: '影の羽子板師 くろがね', bg: 'yuki', kuse: '分身・魔球・強打。なんでも打つ', hint: 'かまえを見て、次の球を読もう',
       face: { style: 'dad', skin: '#e9c39a', hair: '#15151c', eyepatch: true, brow: 2 }, kimono: 'k_ichimatsu2', paddle: 'p_daruma2', hane: 'h7',
       ai: { sig: 58, spd: 1.0, acc: 0.6, clone: 0.22, curve: 0.22, smash: 0.25, gauge: 0.7 }, goal: { k: 'keep', n: 2 } },
     { id: 'hinode', name: '初日の出の神さま', boss: true, bg: 'fuji', kuse: '【横綱】すべての球と、まばゆい必殺', hint: 'こちらが勝っていると 本気を出してくる。落ちついて、1球ずつ',
@@ -133,11 +133,11 @@
     { id: 'k_ume2', name: '', base: '#fff0f0', pat: 'ume', c: '#ff7a9a', obi: '#e23b3b', npc: true }
   ];
 
-  /* ── 墨の落書き(場所ごとに種類)。5つ選ぶときは 場所がかぶらないようにする ── */
-  D.SUMI = { eyeL: ['maruL'], eyeR: ['maruR'], cheekL: ['batsuL', 'uzuL'], cheekR: ['batsuR', 'uzuR'], lip: ['hige', 'neko'], brow: ['mayu', 'deko', 'hoshi'], chin: ['ago', 'beni'] };
-  D.SUMI_NAME = { maruL: 'まる', maruR: 'まる', batsuL: 'ばつ', batsuR: 'ばつ', uzuL: 'うずまき', uzuR: 'うずまき', hige: 'ヒゲ', neko: 'ねこヒゲ', mayu: 'ふとまゆ', deko: 'おでこの しわ', hoshi: 'ほし', ago: 'あごヒゲ', beni: 'おちょぼ口' };
+  /* ── 墨の落書き(16種。どれも大きい絵)。選ぶときは 使う場所がかぶらないようにする ── */
+  D.SUMI = { megane: ['eyeL', 'eyeR'], maruL: ['eyeL'], maruR: ['eyeR'], batsuL: ['cheekL'], batsuR: ['cheekR'], uzuL: ['cheekL'], uzuR: ['cheekR'], hige: ['lip'], neko: ['lip'], mayu: ['brow'], heno: ['brow'], guru: ['brow'], hoshi: ['deko'], hanamaru: ['deko'], ago: ['chin'], yagi: ['chin'] };   // 絵 → 使う場所
+  D.SUMI_NAME = { megane: '丸めがね', maruL: 'まる', maruR: 'まる', batsuL: 'ばつ', batsuR: 'ばつ', uzuL: 'うずまき', uzuR: 'うずまき', hige: 'くるりんヒゲ', neko: 'ねこヒゲ', mayu: 'つながりまゆ', heno: '「へ」の字まゆ', guru: 'ぐるぐるまゆ', hoshi: 'おでこの星', hanamaru: 'はなまる', ago: 'ぎざぎざヒゲ', yagi: 'やぎヒゲ' };
 
-  /* ── スタンプ帳(36個)。t(s, m) が true になったら押される。s=これまでの記録 m=今の試合(無いときもある) ── */
+  /* ── スタンプ帳(40個)。t(s, m) が true になったら押される。s=これまでの記録 m=今の試合(無いときもある) ── */
   D.STAMPS = [
     { id: 'win1', name: 'はじめての一勝', d: '試合に1回 勝つ', t: function (s) { return s.wins >= 1; } },
     { id: 'win10', name: '十勝', d: '合わせて10回 勝つ', t: function (s) { return s.wins >= 10; } },
@@ -160,6 +160,10 @@
     { id: 'star10', name: '星十', d: '星を10こ 集める', t: function (s) { return s.stars >= 10; } },
     { id: 'star25', name: '星二十五', d: '星を25こ 集める', t: function (s) { return s.stars >= 25; } },
     { id: 'star45', name: '星ぜんぶ', d: '星を45こ ぜんぶ集める', t: function (s) { return s.stars >= 45; } },
+    { id: 'gold5', name: '金の星 五つ', d: '「ふつう」で 金の星を5こ', t: function (s) { return s.gold >= 5; } },
+    { id: 'gold20', name: '金の星 二十', d: '「ふつう」で 金の星を20こ', t: function (s) { return s.gold >= 20; } },
+    { id: 'nuki3', name: '三人抜き', d: '何人抜きで 3人 抜く', t: function (s) { return s.nuki >= 3; } },
+    { id: 'nuki7', name: '七人抜き', d: '何人抜きで 7人 抜く', t: function (s) { return s.nuki >= 7; } },
     { id: 'day1', name: '一番勝負', d: '今日の一番勝負に 挑戦する', t: function (s) { return s.dailyDays >= 1; } },
     { id: 'day3', name: '三日つづけた', d: '一番勝負を 3日ぶん遊ぶ', t: function (s) { return s.dailyDays >= 3; } },
     { id: 'day7', name: '七日つづけた', d: '一番勝負を 7日ぶん遊ぶ', t: function (s) { return s.dailyDays >= 7; } },

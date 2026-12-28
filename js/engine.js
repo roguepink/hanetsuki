@@ -40,11 +40,11 @@
 
   /* 墨の種類を選ぶ(同じ場所にかぶらないように) */
   P.pickSumi = function (s) {
-    var D = window.DATA, slots = Object.keys(D.SUMI), used = {}, free, k, arr;
-    s.sumi.forEach(function (t) { for (var q in D.SUMI) if (D.SUMI[q].indexOf(t) >= 0) used[q] = 1; });
-    free = slots.filter(function (q) { return !used[q]; });
-    k = free[Math.floor(Math.random() * free.length)] || slots[0]; arr = D.SUMI[k];
-    return arr[Math.floor(Math.random() * arr.length)];
+    var T = window.DATA.SUMI, all = Object.keys(T), used = {}, free;
+    s.sumi.forEach(function (t) { (T[t] || []).forEach(function (q) { used[q] = 1; }); });
+    free = all.filter(function (t) { return s.sumi.indexOf(t) < 0 && T[t].every(function (q) { return !used[q]; }); });
+    if (!free.length) free = all.filter(function (t) { return s.sumi.indexOf(t) < 0; });
+    return free[Math.floor(Math.random() * free.length)] || all[0];
   };
 
   /* 球の今の場所 */
