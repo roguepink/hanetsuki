@@ -418,13 +418,15 @@
     g = A.kimonoFill(c, k);
     armL = mood === 'joy' ? -22 - Math.sin(t * 8 + 1) * 4 : (tele === 'wind' ? -26 * tk : tele === 'special' ? -10 * tk : hurt > 0 ? -18 * hk : mood === 'sad' ? 5 : armL + af * 9 - rd * 5);
     c.fillStyle = g; c.beginPath(); c.moveTo(-15, -57); c.lineTo(-33 + sl, -34 + armL); c.lineTo(-27 + sl * 1.3, -22 + armL * 1.1); c.lineTo(-13, -38); c.closePath(); c.fill();
-    c.fillStyle = '#ffdcc0'; circ(c, -30 + sl, -27 + armL * 1.1, 4.2); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-33 + sl, -34 + armL); c.lineTo(-27 + sl * 1.3, -22 + armL * 1.1); c.stroke();   // そで口の白
+    c.fillStyle = '#ffdcc0'; circ(c, -30 + sl, -27 + armL * 1.1, 4.4); c.fill();
     // 体(着物。すそが ゆれる)
     c.fillStyle = g; c.beginPath(); c.moveTo(-17, -60); c.quadraticCurveTo(0, -66, 17, -60); c.lineTo(23 + hem, -8); c.quadraticCurveTo(hem * 0.6, -2 + Math.abs(hem) * 0.3, -23 + hem, -8); c.closePath(); c.fill();
     c.fillStyle = 'rgba(0,0,0,.13)'; c.beginPath(); c.moveTo(6, -62); c.lineTo(17, -60); c.lineTo(23 + hem, -8); c.lineTo(12 + hem * 0.8, -6); c.closePath(); c.fill();
     c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(-9, -62); c.lineTo(3, -44); c.lineTo(10, -62); c.stroke();   // えり
     c.fillStyle = k.obi; c.fillRect(-19.5, -44, 39, 10); c.fillStyle = 'rgba(0,0,0,.14)'; c.fillRect(-19.5, -37, 39, 3);
     c.fillStyle = shade(k.obi.charAt(0) === '#' && k.obi.length === 7 ? k.obi : '#ffd24a', -0.25); c.fillRect(-3, -42, 6, 6);
+    c.fillStyle = 'rgba(70,10,10,.17)'; ell(c, 0, -55.5, 15, 4.2); c.fill();   // あごの下の影
     // 頭(羽根のほうへ 少し向く。しょんぼりは うつむく)
     ex = hk > 0.2 ? 'ko' : mood === 'joy' ? 'joy' : mood === 'sad' ? 'sad' : (sw > 0.05 && sw < 0.8) ? 'hit' : mood === 'wow' ? 'wow' : (pose.kiri || tele === 'special') ? 'kiri' : 'n';
     c.save(); c.translate(lk.x * 2.2, -86 + lk.y * 1.4 + (mood === 'sad' ? 3 : 0)); c.rotate(-lean * 0.08 + lk.x * 0.06 + (mood === 'sad' ? 0.1 * Math.sin(t * 1.6) : 0) - back * 0.5 + headR + Math.sin(t * 26) * 0.24 * shake);   // shake = 首をふる(あわてて 打てないとき)
@@ -452,6 +454,7 @@
       for (gi = 3; gi >= 1; gi--) { gt = sw - 0.03 * gi <= 0 ? 2.5 : swingTh(sw - 0.03 * gi); c.save(); c.globalAlpha = 0.3 - gi * 0.07; c.translate(15 + Math.cos(gt) * reach, -55 - Math.sin(gt) * reach); c.rotate(PI / 2 - gt); A.paddle(c, look.paddle, 1); c.restore(); }
     }
     c.fillStyle = g; c.beginPath(); c.moveTo(13, -59); c.lineTo(19, -48); c.lineTo(hx + 4, hy + 7); c.lineTo(hx - 3, hy - 5); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(hx + 4, hy + 7); c.lineTo(hx - 3, hy - 5); c.stroke();
     c.save(); c.translate(hx, hy); c.rotate(PI / 2 - th + (lunge * 0.3));
     if (pose.glow) { c.fillStyle = 'rgba(255,210,60,' + (0.35 + 0.25 * Math.sin(t * 12)) + ')'; ell(c, 0, -30, 26, 34); c.fill(); }
     A.paddle(c, look.paddle, 1);
