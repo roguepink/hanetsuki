@@ -17,16 +17,26 @@
     GAUGE: { perfect: 9, good: 3, oshii: 0 }, BEHIND: 1.5, COURSE: 4, EASE_ACC: 1.5,
     SUMI_MAX: 5, POINT_T: 2.7, INTRO_T: 1.7, END_T: 2.6,
     HAND: 0.13, HZ: 0.5,
-    LOCK: 0.36,  // 空ぶりのあと 打てない秒(ふつう)
+    LOCK: 0.26,  // 空ぶりのあと 打てない秒(ふつう)。丸の 0.26〜0.3秒前に早まっても、正しい時に もう1回押せば 打てる長さ
     /* 空ぶりのあとの止まり。
        「ふつう」: LOCK 秒。止まっている間に また押すと 1回ごとに KARA[2] 秒 のびる。
        「やさしい」: KARA[0] 秒だけ(少し早く押しても、正しい時に もう1回押せば 打てる)。止まっている間に押した分は覚えておき、止まりが明けた時が 当たりの中なら そのまま打つ。
          同じ球で「空ぶり+止まり中のタップ」が KARA[3] 回を超えたら 連打とみなし、そこからは 1回ごとに KARA[1] 秒 のびる(羽根を見て 1〜3回 押す人には かからない)。
          FAR = [ミリ秒, 秒]: 羽根が まだ遠い(丸に重なる FAR[0] ミリ秒より前)のに押した空ぶりは、止まりが FAR[1] 秒(でたらめに押しても 返せない。丸の近くで早まった人には かからない)。
-       相手ごとに ai.kara = [止まり, のび, ふつうの のび, 回数] で変えられる。LOCK_MAX = のびても ここまで */
-    KARA: [0.2, 0.3, 0.05, 4], KARA_J: 0.03, LOCK_MAX: 1.3, FAR: [600, 0.5, 2],
-    /* 必殺のねらい: 相手の いない側・苦手な側(good)は ほぼ返されない。まん中(mid)と 相手のいる側(bad)は 返されやすい。数字は 受ける相手の タイミングのぶれに かける */
-    SP_AIM: { good: 3.2, ok: 1.4, mid: 1.4, bad: 1.0 },
+       相手ごとに ai.kara = [止まり, のび, ふつうの のび, 回数] で変えられる。LOCK_MAX = のびても ここまで
+       ai.renda = 割合(0〜1)のある相手(はじめの3人)に「やさしい」で当たる時は、連打の長い止まりを やめる(止まりは いつも KARA[0] 秒)。
+         かわりに「連打している球」= 羽根が まだ相手の側にある(道のりの RENDA[0] より手前)うちに押していて その球の2回目より後 / その球で KARA[3] 回より後 /
+         ひとつ前の球を 連打で返した(同じラリーの間は 続きとみなす。羽根を見て よい時に1回で打てたら 終わり) は、
+         「その球を返せるか」を 球ごとに1回だけ この割合で決める。返せる球は、丸の少し前(当たりの RENDA[1] ミリ秒前まで)から押していれば「おしい」として返る。
+         返せない球は 当たりの中で押しても 空ぶり(why 'mash')。押す速さ・指の数では 変わらない。丸の近くで 1〜2回 早まっただけの人・羽根を見て打つ人には かからない */
+    RENDA: [0.45, 350],
+    KARA: [0.2, 0.3, 0.07, 4], KARA_J: 0.03, LOCK_MAX: 1.3, FAR: [600, 0.5, 2],
+    /* 必殺のねらい(数字は 受ける相手の タイミングのぶれに かける)。
+       「ふつう」(自分で使いどきを決める): 相手が はしに寄っている時に、いない側へ打つ(good)と ほぼ返されない。相手が まん中にいる時(ok)・まん中へ打つ(mid)・相手のいる側(bad)は 返されやすい
+         → 「相手が はしに寄った時に 帯を押す」が 使いどき。
+       「やさしい」(自動で出る): SP_AIM_E。今までどおり(苦手な側も good) */
+    SP_AIM: { good: 3.2, ok: 0.9, mid: 0.7, bad: 0.5 },
+    SP_AIM_E: { good: 3.2, ok: 1.4, mid: 1.4, bad: 1.0 }, SP_OFF: 0.2,   // SP_OFF = 相手が「はしに寄っている」とみなす位置
     /* 長いラリーは さらに速くなる: LONG[0] 回を超えると 1回ごとに LONG[1] ずつ(LONG[2] まで)。いつまでも終わらない勝負を 短くする */
     LONG: [20, 0.03, 0.47],
     HEAT: [0.06, 0.1, 1, 0.3]   // 「かんぺき」で上がる / それ以外で下がる / 点が入ると ここまで下がる(かける) / ここを超えた分だけ 集中に効く
@@ -92,7 +102,7 @@
     if (type === 'curve') { sh.xa = sh.x1 > 0.3 ? -0.5 : sh.x1 < -0.3 ? 0.5 : (m.rng() < 0.5 ? -0.6 : 0.6); }
     if (type === 'wind') { dx = (m.rng() < 0.5 ? -1 : 1) * 0.5; if (Math.abs(sh.x1 - dx) > 0.85) dx = -dx; sh.xa = clamp(sh.x1 - dx, -0.8, 0.8); sh.wind = dx > 0 ? 1 : -1; sh.warp = { at: 0.42, k: m.rng() < 0.5 ? 1.28 : 0.8 }; }
     if (type === 'clone') { sh.decoys = [{ x1: clamp(sh.x1 + (sh.x1 > 0 ? -0.75 : 0.75), -0.8, 0.8), du: 0.3, gone: false }, { x1: clamp(sh.x1 + (sh.x1 > 0.2 ? -1.3 : sh.x1 < -0.2 ? 1.3 : (m.rng() < 0.5 ? -0.7 : 0.7)), -0.8, 0.8), du: 0.16, gone: false }]; }
-    m.shot = sh; recv.err = null; recv.lock = 0; recv.whiffN = 0; recv.lockTaps = 0; recv.queue = null; recv.far = false;
+    m.shot = sh; recv.err = null; recv.lock = 0; recv.whiffN = 0; recv.lockTaps = 0; recv.queue = null; recv.far = false; recv.farTap = false; recv.rendaOk = null; recv.rendaWait = null;
     // 受ける側が AI なら、打ち返しの「かまえ」を先に決める(予告になる)
     if (!recv.human) m.planFor(recv, hitter, sh);
     hitter.plan = null;
@@ -148,10 +158,12 @@
     if (m.phase === 'point' && m.pt < 0.4 && m.lastLoser === id && m.lastWhy === 'drop' && !m.lateShown && s.lock <= 0) { m.lateShown = true; s.swing = 0.001; m.ev.push({ k: 'whiff', side: id, why: 'late' }); return; }   // 落ちたあとのタップ →「おそい!」
     if (m.phase !== 'rally' || !sh) return;
     if (sh.to !== id) { if (s.swing <= 0) s.swing = 0.001; return; }
+    var rn = m.rendaP(s) != null; if (rn && sh.u < CFG.RENDA[0]) s.farTap = true;
     if (s.lock > 0) {   // 止まっている間のタップ
-      if (s.lock < 5) { var kr = m.kara(s), mash; s.lockTaps++;
+      if (s.lock < 5) { var kr = m.kara(s), mash, pr = s.whiffN + s.lockTaps; s.lockTaps++;
         mash = !s.easy || s.whiffN + s.lockTaps > kr[3];
-        if (!s.easy) s.lock = Math.min(CFG.LOCK_MAX, s.lock + kr[2]);            // ふつう: 押すたびに 少しのびる
+        if (rn) { mash = m.rendaState(s, pr) === 2; s.queue = xn == null ? 0.5 : xn; }   // はじめの3人(やさしい): のびない。覚えておく。「あわてないで」は 返せない球の時だけ
+        else if (!s.easy) s.lock = Math.min(CFG.LOCK_MAX, s.lock + kr[2]);            // ふつう: 押すたびに 少しのびる
         else if (mash) { s.lock = Math.min(CFG.LOCK_MAX, s.lock + kr[1]); s.queue = null; }   // やさしい: 連打のときだけ のびる
         else if (!s.far) s.queue = xn == null ? 0.5 : xn;                                    // やさしい: 覚えておいて、明けた時が 当たりの中なら打つ
         m.ev.push({ k: 'locked', side: id, n: s.lockTaps, mash: mash }); }
@@ -160,19 +172,35 @@
     q = m.judge(s, sh, m.dtOf(sh));
     if (q === 'early') {
       w = m.win(s); d = 'early';
+      if (rn && m.rendaState(s, s.whiffN + s.lockTaps) === 1 && m.dtOf(sh) >= -w[2] * m.fOf(s, sh) - CFG.RENDA[1]) { s.swing = 0.001; s.whiffN++; s.rendaWait = xn == null ? 0.5 : xn; return; }   // 連打・返せる球: 当たりに入ったら 打つ
       if (sh.decoys) for (i = 0; i < sh.decoys.length; i++) if (!sh.decoys[i].gone && Math.abs((sh.u + sh.decoys[i].du - 1) * sh.T * 1000) <= w[2]) d = 'fake';
       s.swing = 0.001; s.lock = m.whiffLock(s, d === 'fake' ? 0 : m.dtOf(sh)); s.st.streak = 0;
       m.ev.push({ k: 'whiff', side: id, why: d });
       return;
     }
+    d = s.whiffN + s.lockTaps;
+    if (rn && (q === 'perfect' || q === 'good') && (s.rendaCarry ? d === 0 : d === 1)) i = 0;   // 羽根を見て よい時に押せた(連打の続きなら1回目・そうでなければ2回目まで): ふつうに打てる
+    else i = m.rendaState(s, d);
+    if (rn) s.rendaCarry = i === 1;
+    if (q === 'late' && i === 1) q = 'oshii';   // 連打・返せる球: 落ちる前なら 返る
     if (q === 'late') { s.swing = 0.001; s.lock = m.whiffLock(s, 0); s.st.streak = 0; m.ev.push({ k: 'whiff', side: id, why: 'late' }); return; }
-    m.hit(id, q, m.courseFor(s, xn));
+    if (i === 2) { s.swing = 0.001; s.lock = 9; s.queue = null; s.st.streak = 0; m.ev.push({ k: 'whiff', side: id, why: 'mash' }); return; }   // 連打していて 返せない球
+    m.hit(id, i === 1 ? 'oshii' : q, m.courseFor(s, xn));
+  };
+  /* 連打のあつかい(CFG.KARA の所の ai.renda)。rendaP = 割合(かからない時は null)。rendaState = 0 連打でない / 1 連打・返せる球 / 2 連打・返せない球。prior = その球で 今までに押した回数 */
+  P.rendaP = function (s) { var foe = this.S[this.other(s.id)]; return s.human && s.easy && foe.ai && foe.ai.renda != null ? foe.ai.renda : null; };
+  P.rendaState = function (s, prior) {
+    var p = this.rendaP(s);
+    if (p == null || !(s.rendaCarry || (s.farTap && prior >= 1) || prior >= this.kara(s)[3])) return 0;
+    if (s.rendaOk == null) s.rendaOk = this.rng() < p;
+    return s.rendaOk ? 1 : 2;
   };
   /* 空ぶりのあと 打てない時間(くわしくは CFG.KARA の所)。dt = 空ぶりした時の ずれ(ミリ秒・- は早い) */
   P.kara = function (s) { var foe = this.S[this.other(s.id)]; return (foe.ai && foe.ai.kara) || CFG.KARA; };
   P.whiffLock = function (s, dt) {
     var kr = this.kara(s), over, far = kr[4] || CFG.FAR, isFar = dt != null && dt < -far[0]; s.whiffN++; s.queue = null; s.far = false;
     if (!s.human || !s.easy) return CFG.LOCK;
+    if (this.rendaP(s) != null) return kr[0] + (this.rng() - 0.5) * CFG.KARA_J;   // はじめの3人: 長い止まりは なし
     if (isFar) s.whiffN += Math.floor(far[2]) + (this.rng() < far[2] % 1 ? 1 : 0);                                             // 羽根が まだ遠いのに押した = 見ないで押している → 連打の数えに 足す
     over = s.whiffN + s.lockTaps - kr[3];
     if (over > 0) return Math.min(CFG.LOCK_MAX, kr[0] + kr[1] * over);        // 連打
@@ -188,17 +216,19 @@
     s.armed = true; this.ev.push({ k: 'armed', side: id }); return true;
   };
   P.canHit = function (id) { var m = this, s = m.S[id], sh = m.shot, q; if (m.phase !== 'rally' || !sh || sh.to !== id || s.lock > 0) return false; q = m.judge(s, sh, m.dtOf(sh)); return q !== 'early' && q !== 'late'; };
-  /* 必殺のねらいの良さ: 'good' = 相手の いない側 か 苦手な側 / 'mid' = まん中 / 'bad' = 相手のいる側 / 'ok' = そのほか */
+  /* 必殺のねらいの良さ: 'good' = 相手が はしに寄っていて、いない側へ / 'mid' = まん中 / 'bad' = 相手のいる側 / 'ok' = そのほか(相手が まん中にいる時の 左右)。
+     「やさしい」(自動の必殺)だけは 苦手な側も good(今までどおり) */
+  P.spOff = function (s) { var foe = this.S[this.other(s.id)]; return Math.abs(foe.x) > CFG.SP_OFF; };
   P.spAim = function (s, tx) {
-    var foe = this.S[this.other(s.id)], side = Math.abs(tx) > 0.3, off = Math.abs(foe.x) > 0.2;
-    if (side && foe.ai && foe.ai.weak && ((foe.ai.weak === 'L') === (tx < 0))) return 'good';
+    var foe = this.S[this.other(s.id)], side = Math.abs(tx) > 0.3, off = Math.abs(foe.x) > CFG.SP_OFF;
+    if (!s.manual && side && foe.ai && foe.ai.weak && ((foe.ai.weak === 'L') === (tx < 0))) return 'good';
     if (side && off && foe.x * tx < 0) return 'good';
     if (!side) return 'mid';
     if (off && foe.x * tx > 0) return 'bad';
     return 'ok';
   };
   /* 自動の打ち手が 必殺を使うか。sp: 'now' すぐ / 'hold' 相手の必殺が来そうなら待つ / 'point' 墨3つの勝負どころだけ / 'never' 使わない /
-     'smart' うまく使う = 打つ瞬間に決める(相手のゲージが たまっていたら待つ・相手が片側にいるか 苦手があるときに打つ) /
+     'smart' うまく使う = 打つ瞬間に決める(相手のゲージが たまっていたら待つ・相手が はしに寄っている時に いない側へ打つ) /
      'band' 帯を 打つ瞬間に押す(P.armHit と同じ = 向きは自動) */
   P.botArm = function (s, sh, atHit) {
     var foe = this.S[this.other(s.id)], sp = s.bot.sp || 'now', spLeft = !(foe.ai && foe.ai.spMax != null && foe.st.special >= foe.ai.spMax);
@@ -209,13 +239,14 @@
     if (sp === 'smart') {
       if (!atHit) return false;
       if (foe.gauge >= 70 && spLeft) return false;
-      return !!(foe.ai && foe.ai.weak) || Math.abs(foe.x) > 0.2;
+      return Math.abs(foe.x) > CFG.SP_OFF;
     }
     return true;
   };
-  P.botSpX = function (s) { var foe = this.S[this.other(s.id)]; if (foe.ai && foe.ai.weak) return foe.ai.weak === 'L' ? 0.1 : 0.9; return foe.x > 0.05 ? 0.1 : foe.x < -0.05 ? 0.9 : (this.rng() < 0.5 ? 0.1 : 0.9); };
+  P.botSpX = function (s) { var foe = this.S[this.other(s.id)]; if (Math.abs(foe.x) > CFG.SP_OFF) return foe.x > 0 ? 0.1 : 0.9; if (foe.ai && foe.ai.weak) return foe.ai.weak === 'L' ? 0.1 : 0.9; return foe.x > 0.05 ? 0.1 : foe.x < -0.05 ? 0.9 : (this.rng() < 0.5 ? 0.1 : 0.9); };
   P.courseFor = function (s, xn) {
     var m = this, foe = m.S[m.other(s.id)], sp = CFG.SPOTS;
+    if (s.manual && xn == null && Math.abs(foe.x) > CFG.SP_OFF) return foe.x > 0 ? sp[0] : sp[2];   // 帯を押して打つ(ふつう): 相手が はしに寄っていれば いない側へ。まん中にいれば 苦手な側 か 左右どちらか
     if (s.easy || xn == null) { if (s.gauge >= 100 && foe.ai && foe.ai.weak) return foe.ai.weak === 'L' ? sp[0] : sp[2];   // やさしいの必殺は 自動で 苦手な側 か いない側へ
       if (m.rng() < (s.gauge >= 100 ? 1 : 0.7)) return foe.x > 0.15 ? sp[0] : foe.x < -0.15 ? sp[2] : sp[m.rng() < 0.5 ? 0 : 2]; return sp[Math.floor(m.rng() * 3)]; }
     return xn < 0.36 ? sp[0] : xn > 0.64 ? sp[2] : sp[1];
@@ -261,7 +292,7 @@
     s.swing = 0.001; s.lunge = strain > 0.35 ? (m.shotX(sh, 1) + m.handOff(id) > s.x ? 1 : -1) * strain : 0;
     var hx = m.shotX(sh, Math.min(sh.u, 1)), nsh, aim = (type === 'special' && s.human && foe.ai) ? m.spAim(s, tx) : null;
     nsh = m.launch(id, q, type, tx);
-    nsh.x0 = hx; nsh.aim = aim;
+    nsh.x0 = hx; nsh.aim = aim; nsh.aimK = aim ? (s.manual ? CFG.SP_AIM : CFG.SP_AIM_E)[aim] : 1;
     m.ev.push({ k: 'hit', side: id, q: q, type: type, rally: m.rally, strain: strain, chance: type === 'smash' && s.human, ret: wasSpecial, course: course, weak: weak, aim: aim });
   };
 
@@ -270,7 +301,7 @@
     mark = m.pickSumi(s); s.sumi.push(mark);
     if (s.sumi.length >= 4) s.st.was4 = true;
     if (sh && sh.type === 'special' && s.sumi.length >= s.max) w.st.spFinish++;
-    m.phase = 'point'; m.pt = 0; m.pointNo++; m.lastLoser = loser; m.lastWhy = why; m.lateShown = false; s.mood = 'sad'; w.mood = 'joy'; s.st.streak = 0; s.heat = (s.heat || 0) * CFG.HEAT[2]; w.heat = (w.heat || 0) * CFG.HEAT[2];
+    m.phase = 'point'; m.pt = 0; m.pointNo++; s.rendaCarry = false; w.rendaCarry = false; m.lastLoser = loser; m.lastWhy = why; m.lateShown = false; s.mood = 'sad'; w.mood = 'joy'; s.st.streak = 0; s.heat = (s.heat || 0) * CFG.HEAT[2]; w.heat = (w.heat || 0) * CFG.HEAT[2];
     s.hurt = sh && (sh.type === 'special' || sh.type === 'smash') ? 1 : 0.5; s.armed = s.armed && s.gauge >= 100;
     m.ev.push({ k: 'point', loser: loser, why: why, mark: mark, n: s.sumi.length, rally: m.rally, special: !!(sh && sh.type === 'special') });
     if (s.sumi.length >= s.max) { m.decided = true; m.winner = m.other(loser); m.ev.push({ k: 'decided', winner: m.winner }); }   // 勝負が決まった(記録は ここで残す)
@@ -284,6 +315,7 @@
       s = S[id];
       if (s.swing > 0) { s.swing += dt / 0.3; if (s.swing >= 1) s.swing = 0; }
       if (s.lock > 0) { s.lock -= dt; if (s.lock <= 0 && s.queue != null) { var qx = s.queue; s.queue = null; if (m.canHit(id)) m.tap(id, qx); } }
+      if (s.rendaWait != null && m.canHit(id)) { qx = s.rendaWait; s.rendaWait = null; m.tap(id, qx); }
       if (s.lunge) { s.lunge *= Math.pow(0.02, dt); if (Math.abs(s.lunge) < 0.03) s.lunge = 0; }
       if (s.hurt > 0 && m.phase !== 'point') s.hurt = 0;
       // 動く: 自分に向かう球があれば そこへ。なければ まん中へ ゆっくり戻る
@@ -313,7 +345,7 @@
           if (s.bot) sig = s.bot.sig * Math.pow(CFG.T0 / T, 0.5);
           else { var hk = s.ai.honki ? s.ai.honki * Math.min(2, m.behind(s)) : 0;   // 本気: 負けていると、速い球・長いラリー・必殺にも くずれにくくなる
             sig = s.ai.sig * (1 + m.ease(s)) * Math.max(0.8, Math.pow(CFG.T0 / T, Math.max(0.2, (s.ai.calm != null ? s.ai.calm : 0.85) - 0.22 * hk))) * (s.ai.tough ? 1 : 1 + (s.ai.fat != null ? s.ai.fat : 0.012) * Math.max(0, 1 - 0.5 * hk) * m.rally);
-            if (hk && sh.type === 'special') sig *= Math.max(0.4, 1 - 0.25 * hk); if (s.ai.weak && ((s.ai.weak === 'L') === (sh.x1 < -0.3)) && Math.abs(sh.x1) > 0.3) sig *= (s.ai.weakK || 1.9); if (sh.decoys || sh.type === 'curve') sig *= 1.15; if (sh.type === 'special' && s.ai.spSig) sig *= s.ai.spSig; if (sh.aim) sig *= CFG.SP_AIM[sh.aim]; }
+            if (hk && sh.type === 'special') sig *= Math.max(0.4, 1 - 0.25 * hk); if (s.ai.weak && ((s.ai.weak === 'L') === (sh.x1 < -0.3)) && Math.abs(sh.x1) > 0.3) sig *= (s.ai.weakK || 1.9); if (sh.decoys || sh.type === 'curve') sig *= 1.15; if (sh.type === 'special' && s.ai.spSig) sig *= s.ai.spSig; if (sh.aim) sig *= sh.aimK; }
           s.err = m.gauss() * sig;
           if (s.bot && s.bot.fooled && (sh.decoys || sh.type === 'drop' || sh.type === 'lob') && m.rng() < s.bot.fooled) s.err -= 260;
         }
@@ -395,7 +427,7 @@
     for (k in ai) n[k] = ai[k];
     n.sig = Math.min(ai.sig * HONKI.sig, 66 + (ai.sig - 60) * 0.2); n.spd = (ai.spd || 0.8) * HONKI.spd; n.acc = Math.min(0.95, (ai.acc || 0.3) + HONKI.acc); n.gauge = (ai.gauge || 0.3) * HONKI.gauge; n.rush = HONKI.rush;
     if (ai.weak) n.weakK = 1 + ((ai.weakK || 1.9) - 1) * HONKI.weak;
-    delete n.kara;
+    delete n.kara; delete n.renda;
     if (ai.yasashii) { n.yasashii = {}; for (k in ai.yasashii) n.yasashii[k] = ai.yasashii[k]; if (n.yasashii.sig) n.yasashii.sig *= HONKI.sig; }
     return n;
   }
