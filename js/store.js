@@ -6,7 +6,7 @@
 
   function blankStats() { return { wins: 0, perfects: 0, maxRally: 0, flawless: 0, spFinish: 0, spReturn: 0, comeback: 0, maxStreak: 0, beat: {}, vs: 0, scribble: 0, share: 0, challenge: 0, sheepWin: 0, normalWin: 0, dailyBest: 0, nukiMax: 0 }; }
   function newPlayer(name, face) {
-    return { id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), name: name, face: face || 'boy', kimono: 'k_muji', paddle: 'p_hinode1', hane: 'h0', easy: null, stars: {}, stars2: {}, daily: {}, nuki: null, wk: null };   // stars2 = 本気の番付の星 / wk = 今週の成績 { k: 週の月曜, w: 勝ち数, b: 最高点 }
+    return { id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), name: name, face: face || 'boy', kimono: 'k_muji', paddle: 'p_hinode1', hane: 'h0', easy: null, stars: {}, stars2: {}, daily: {}, nuki: null, wk: null };   // stars2 = 本気の番付の星 / wk = 今週の成績 { k: 週の月曜, w: 勝ち数, b: 最高点, d: { 相手: 勝ちを数えた日 } }
   }
   function fresh() {
     var p = newPlayer('わたし', 'boy');
@@ -77,7 +77,8 @@
     S.wkKey = cur; return true;
   };
   ST.weekOf = function (p) { var cur = ST.weekKey(0); return p.wk && p.wk.k === cur ? p.wk : { k: cur, w: 0, b: 0 }; };
-  ST.weekAdd = function (p, win, score) { ST.weekRoll(); var w = ST.weekOf(p); if (win) w.w++; if (score > w.b) w.b = score; p.wk = w; };
+  /* 今週の成績に足す。key = 相手のしるし。同じ相手への勝ちは 1日1回だけ数える(w.d = { 相手: その日 }) */
+  ST.weekAdd = function (p, win, score, key) { ST.weekRoll(); var w = ST.weekOf(p), day = ST.dateKey(0); if (!w.d || typeof w.d !== 'object') w.d = {}; if (win && !(key && w.d[key] === day)) { w.w++; if (key) w.d[key] = day; } if (score > w.b) w.b = score; p.wk = w; };
   ST.dateKey = function (off) { var d = new Date(Date.now() + (off || 0) * 864e5); return '' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2); };
   ST.dateShort = function (key) { return parseInt(key.slice(4, 6), 10) + '/' + parseInt(key.slice(6, 8), 10); };
   ST.dateLabel = function (key) { return parseInt(key.slice(4, 6), 10) + '月' + parseInt(key.slice(6, 8), 10) + '日'; };

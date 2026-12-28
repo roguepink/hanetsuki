@@ -38,7 +38,7 @@
   }
   UI.oppById = function (id) { for (var i = 0; i < D.OPP.length; i++) if (D.OPP[i].id === id) return D.OPP[i]; return ST.dailyOpp(String(id).replace('daily', '')); };
   function starOne(v) { return v === 2 ? '<b class="g">★</b>' : v ? '<b class="s">★</b>' : '★'; }   // 金=ふつうで取った / 銀=やさしいで取った
-  function starStr(a, hk) { a = a || []; return '<span class="stars' + (hk ? ' hk' : '') + '">' + [0, 1, 2].map(function (i) { return starOne(a[i]); }).join('') + '</span>'; }   // hk = 本気の番付(紅=ふつう / 桃=やさしい)
+  function starStr(a, hk) { a = a || []; return '<span class="stars' + (hk ? ' hk' : '') + '">' + [0, 1, 2].map(function (i) { return starOne(hk && a[i] ? 2 : a[i]); }).join('') + '</span>'; }   // hk = 本気の番付の星(紅の1色。「やさしい」「ふつう」どちらで取っても同じ)
   function hkOn(p) { return UI.honki && ST.honkiOpen(p); }
   function oppOf(o, hk) { var l = ST.oppLook(o), f, k; if (hk) { f = {}; for (k in l.face) f[k] = l.face[k]; f.hachimaki = '#c8281e'; f.honki = 1; l.face = f; } return l; }   // 本気の相手は 赤い はちまきと きりっとした まゆ
   function ensureMode(p) { if (p.easy === null || p.easy === undefined) { p.easy = Q.easy === '0' ? false : true; ST.save(); } }   // はじめての人は 聞かずに「やさしい」
@@ -92,7 +92,7 @@
     }
     var r = put('<div class="bar"><button type="button" class="back" data-act="title">← もどる</button><h2>' + (hk ? '本気の番付' : '勝ち抜き番付') + '</h2><span class="side">★ ' + (hk ? ST.stars2Of(p) : ST.starsOf(p)) + '/45</span></div>' + whoRow() +
       (ST.honkiOpen(p) ? '<div class="tabs two"><button type="button" data-act="ladTab" data-v="0" class="' + (hk ? '' : 'on') + '">番付</button><button type="button" data-act="ladTab" data-v="1" class="' + (hk ? 'on' : '') + '">本気の番付</button></div>' : '') +
-      (hk ? '<p class="legend">横綱に勝った人だけの 2周目。みんな 本気です <span class="stars hk"><b class="g">★</b></span>紅:ふつう <span class="stars hk"><b class="s">★</b></span>桃:やさしい</p>'
+      (hk ? '<p class="legend">横綱に勝った人だけの 2周目。みんな 本気です。星は <span class="stars hk"><b class="g">★</b></span>紅色</p>'
           : '<p class="legend">星の色 <span class="stars"><b class="g">★</b></span>金:ふつう <span class="stars"><b class="s">★</b></span>銀:やさしい</p>') + '<div class="scroll" id="ladList">' + h + '</div>');
     fill(r);
     var nx = r.querySelector('.ban.next'); if (nx && nx.scrollIntoView) { try { nx.scrollIntoView({ block: 'center' }); } catch (e) {} }
@@ -103,11 +103,11 @@
   UI.pre = function (i) {
     var o = D.OPP[i], p = ST.cur(), hk = hkOn(p), st = (hk ? p.stars2 : p.stars)[o.id] || [];
     UI.preI = i; ensureMode(p);
-    function goal(v, t) { return '<div class="goal' + (v === 2 ? ' ok g' : v ? ' ok s' : '') + '"><i>★</i>' + t + '</div>'; }
+    function goal(v, t) { return '<div class="goal' + (v && hk ? ' ok hk' : v === 2 ? ' ok g' : v ? ' ok s' : '') + '"><i>★</i>' + t + '</div>'; }   // 本気の星は 紅の1色
     var wk = o.ai.weak ? '<p class="weak">にがて: <b>' + ((o.weakOpen || weakSeen(o.id)) ? '画面の' + (o.ai.weak === 'L' ? '左' : '右') + '</b>(そこへ打つと ミスしやすい)' : '?</b>(左右に打って さがそう)') + '</p>' : '';
     var m = modal('<h3 class="preh"><small>' + (hk ? '本気の番付・' : '') + D.RANKS[i] + '</small>' + esc(o.name) + '</h3><div class="vsface"><span data-draw="opp" data-id="' + o.id + '" data-s="84"' + (hk ? ' data-hk="1"' : '') + '></span><div><p' + (hk ? ' class="ka"' : '') + ' style="font-weight:800;margin:0">' + (hk ? '「' + esc(D.SERIFU[o.id].honki) + '」' : esc(o.kuse)) + '</p><p class="note" style="margin:4px 0 0">' + (hk ? '前より 正確で 足も速い。長いラリーでは 攻めこんでくる' : esc(o.hint)) + '</p>' + wk + '</div></div>' +
       '<div style="margin-top:6px">' + goal(st[0], '勝つ') + goal(st[1], goalText(o.goal)) + goal(st[2], '墨なしで勝つ(完全勝利)') + '</div>' +
-      '<p class="note center" style="margin:8px 0 4px">' + esc(p.name) + ' の あそびかた(「ふつう」で取ると 星が<b style="color:' + (hk ? '#c8281e">紅色' : '#b8861a">金色') + '</b>)</p>' + modeSeg(p) +
+      '<p class="note center" style="margin:8px 0 4px">' + esc(p.name) + ' の あそびかた' + (hk ? '' : '(「ふつう」で取ると 星が<b style="color:#b8861a">金色</b>)') + '</p>' + modeSeg(p) +
       '<button type="button" class="btn red" data-act="goLadder">勝負!</button>', true);
     fill(m);
   };
@@ -232,7 +232,7 @@
       if (!p.daily[key] || sc.total > p.daily[key].score) p.daily[key] = { score: sc.total, win: r.win, sumi: r.mySumi };
       if (UI.chal && UI.chal.date === key) chal = { score: UI.chal.score, beat: sc.total > UI.chal.score, diff: UI.chal.score - sc.total };
     }
-    ST.weekAdd(p, r.win, sc ? sc.total : 0);   // 今週の順位(勝ち数と 一番勝負の最高点)
+    ST.weekAdd(p, r.win, sc ? sc.total : 0, (mode === 'ladder' ? (hk ? 'h' : 'l') : 'd') + o.id);   // 今週の順位(勝ち数と 一番勝負の最高点)
     stamps = ST.checkStamps(true); if (stamps.length) bags++;
     bags = Math.min(2, bags);
     if (chal && chal.beat) {   // 挑戦状を こえた: 福袋1こ。題名の帯は消す(同じ挑戦状で 2回は もらえない)
@@ -259,7 +259,8 @@
     next = L.mode === 'ladder' && r.win && L.key + 1 < D.OPP.length && L.key + 1 <= (L.hk ? ST.unlocked2UpTo(L.p) : ST.unlockedUpTo(L.p));
     three = (next ? 1 : 0) + 1 + (S.bags > 0 ? 1 : 0) >= 3;
     h = '<div class="cardimg" id="cardSlot"></div>' +
-      (L.mode === 'ladder' ? '<div class="gotstar' + (L.hk ? ' hk' : '') + '">' + [0, 1, 2].map(function (i) { return L.got[i] === 2 ? '<b class="g">★</b>' : L.got[i] ? '<b class="s">★</b>' : '★'; }).join('') + '</div>' : '') +
+      (L.mode === 'ladder' ? '<div class="gotstar' + (L.hk ? ' hk' : '') + '">' + [0, 1, 2].map(function (i) { return (L.got[i] === 2 || (L.hk && L.got[i])) ? '<b class="g">★</b>' : L.got[i] ? '<b class="s">★</b>' : '★'; }).join('') + '</div>' : '') +
+      (UI.meiba && UI.meiba.top ? '<button type="button" class="stampline meiba" data-act="meibaCard">名場面: <b>' + esc(UI.meiba.short || UI.meiba.head) + '</b> → 札にする</button>' : '') +
       (L.stamps && L.stamps.length ? '<div class="stampline">' + esc(stampText(L.stamps)) + '</div>' : '') +
       (L.mode === 'nuki' && L.best ? '<div class="stampline best">' + (L.first ? 'はじめての記録!' : '記録を ぬりかえた!<small>前は ' + L.prev + '点</small>') + '</div>' : '') +
       (L.chal ? '<div class="stampline' + (L.chal.beat ? ' best' : '') + '" id="chalRes">' + (L.chal.beat ? '<b>' + L.chal.score + '点</b>の挑戦状を こえた!' : '挑戦状(' + L.chal.score + '点)まで あと <b>' + (L.chal.diff + 1) + '点</b>!') + '</div>' : '') +
@@ -271,7 +272,7 @@
         : '<div class="row' + (three ? ' three' : '') + '">' + (next ? '<button type="button" class="btn" data-act="pre" data-i="' + (L.key + 1) + '">次の相手</button>' : '') + '<button type="button" class="btn' + (next ? ' white' : '') + '" data-act="again">もう1回</button>' +
           (S.bags > 0 ? '<button type="button" class="btn red" data-act="bag">福袋 ' + S.bags + 'こ</button>' : '') + '</div>' +
           '<div class="row"><button type="button" class="btn white sm" data-act="share">札を送る</button>' + (L.mode === 'daily' ? '<button type="button" class="btn white sm" data-act="challenge" data-k="' + L.key + '">挑戦状</button>' : '') + '<button type="button" class="btn white sm" data-act="' + (L.mode === 'ladder' ? 'ladder' : 'daily') + '">もどる</button></div></div>');
-    root = put(h, 'res dim'); root.querySelector('#cardSlot').appendChild(card);
+    root = put(h, 'res dim' + (UI.meiba && UI.meiba.top ? ' mb' : '')); root.querySelector('#cardSlot').appendChild(card);
     // 3勝したら 1回だけ「ふつう」にさそう
     if (!keep && r.win && L.p.easy !== false && S.stats.wins >= 3 && !S.seen.invite) {
       S.seen.invite = 1; ST.save();
@@ -282,9 +283,9 @@
   /* 名場面: 試合のあとに 1つ えらぶ(長いラリー → 必殺で決着 → 完全勝利 → 墨だらけの顔) */
   function meibaOf(L) {
     var r = L.r, o = L.o, sf = D.SERIFU[o.id] || { yarare: ['…'], doya: ['…'] }, me = { look: ST.look(L.p), name: L.p.name, sumi: r.sumiA }, opp = { look: oppOf(o, L.hk), name: o.name, sumi: r.sumiB }, n = r.maxRally % 3;
-    if (r.maxRally >= 15) return { k: 'rally', head: 'ラリー ' + r.maxRally + '回!', cap: '打って 打って ' + r.maxRally + '回。手に あせ にぎる 名勝負', me: me, opp: opp };
-    if (r.win && r.spFinish) return { k: 'face', who: opp, gei: 'tama', head: '必殺で 決着!', cap: 'さいごは 必殺の一打で ぴしゃり', say: sf.yarare[n], me: me, opp: opp };
-    if (r.win && r.mySumi === 0) return { k: 'face', who: opp, gei: 'naki', head: '墨ひとつ ない 完全勝利', cap: L.p.name + ' の顔は ぴかぴかの まま', say: sf.yarare[n], me: me, opp: opp };
+    if (r.maxRally >= 15) return { top: 1, k: 'rally', head: 'ラリー ' + r.maxRally + '回!', cap: '打って 打って ' + r.maxRally + '回。手に あせ にぎる 名勝負', me: me, opp: opp };
+    if (r.win && r.spFinish) return { top: 1, k: 'face', who: opp, gei: 'tama', head: '必殺で 決着!', cap: 'さいごは 必殺の一打で ぴしゃり', say: sf.yarare[n], me: me, opp: opp };
+    if (r.win && r.mySumi === 0) return { top: 1, k: 'face', who: opp, gei: 'naki', head: '墨ひとつ ない 完全勝利', short: '完全勝利!', cap: L.p.name + ' の顔は ぴかぴかの まま', say: sf.yarare[n], me: me, opp: opp };
     if (r.win) return { k: 'face', who: opp, gei: 'naki', head: o.name, cap: '墨だらけ。勝負のあとは 顔を あらおう', say: sf.yarare[n], me: me, opp: opp };
     return { k: 'face', who: me, gei: 'naki', head: '墨だらけの ' + L.p.name, cap: 'これも お正月の 思い出', say: sf.doya[n], by: opp, me: me, opp: opp };
   }
@@ -328,7 +329,7 @@
       t(o.win ? '勝ち!' : '負け…', 150, 664, 64, o.win ? '#ffd24a' : '#dfe6f2', MIN, '#5a0a10', 13);
       if (o.nuki != null) { c.fillStyle = 'rgba(154,20,32,.92)'; A.rr(c, 40, 618, 260, 100, 20); c.fill(); t(o.nuki + '人抜き', 170, 668, 60, '#ffd24a', MIN, '#5a0a10', 13, 250); t(o.score + '点', W / 2 + 150, 708, 64, '#fff', F, '#5a0a10', 13); }
       else if (o.score != null) { t(o.score + '点', W / 2 + 130, 708, 76, '#fff', F, '#5a0a10', 14); }
-      else { t('墨 ' + o.me.sumi.length + ' 対 ' + o.opp.sumi.length, W / 2 + 150, 690, 38, '#fff', F, '#5a0a10', 9); if (o.stars) for (i = 0; i < 3; i++) t(o.stars[i] ? '★' : '☆', W / 2 + 150 + (i - 1) * 56, 742, 44, o.stars[i] === 2 ? '#ffd24a' : o.stars[i] ? '#e4ebf5' : '#ffd24a', F, '#5a0a10', 8); }
+      else { t('墨 ' + o.me.sumi.length + ' 対 ' + o.opp.sumi.length, W / 2 + 150, 690, 38, '#fff', F, '#5a0a10', 9); if (o.stars) for (i = 0; i < 3; i++) t(o.stars[i] ? '★' : '☆', W / 2 + 150 + (i - 1) * 56, 742, 44, (o.hk && o.stars[i]) ? '#ff8a7a' : o.stars[i] === 2 ? '#ffd24a' : o.stars[i] ? '#e4ebf5' : '#ffd24a', F, '#5a0a10', 8); }
     }
     c.fillStyle = '#fff8ea'; A.rr(c, 60, 782, W - 120, 74, 20); c.fill(); c.lineWidth = 4; c.strokeStyle = '#1c1210'; c.stroke();
     t(o.word, W / 2, 820, 30, '#3a1a14', F, null, 0, W - 160);
@@ -455,7 +456,7 @@
     UI.share();
   };
   UI.howto = function () {
-    modal('<h3>あそびかた</h3><div class="howto"><p>・羽根が <b>白い丸</b>に重なったら タップ。あわてて 何度も押すと 打てません</p><p>・打ちそこなうと 顔に墨。<b>墨5つ</b>で負け</p><p>・「ふつう」は 左・まん中・右を ねらえます。相手の <b>いない側・苦手な側</b>が ねらい目</p><p>・「かんぺき」で <b>必殺ゲージ</b>がたまります。満タンで「やさしい」は 次の一打が必殺に。「ふつう」は 光る帯をタップして「かまえ」</p><p>・相手の必殺は「かんぺき」で返せます(「やさしい」と かまえ中は「よい」でも)</p></div><button type="button" class="btn white sm" data-act="settings">もどる</button>', 'settings');
+    modal('<h3>あそびかた</h3><div class="howto"><p>・羽根が <b>白い丸</b>に重なったら タップ</p><p>・打ちそこなうと 顔に墨。<b>墨5つ</b>で負け</p><p>・「ふつう」は 左・まん中・右を ねらえます。相手の <b>いない側</b>が ねらい目</p><p>・「かんぺき」で <b>必殺ゲージ</b>が たまります。満タンで「やさしい」は 次の一打が必殺。「ふつう」は 光る帯をタップ</p><p>・相手の必殺は「かんぺき」で返せます(「やさしい」は「よい」でも)</p></div><button type="button" class="btn white sm" data-act="settings">もどる</button>', 'settings');
   };
 
   /* ───────── 設定・一時停止 ───────── */
@@ -578,7 +579,7 @@
     delPlayerYes: function () { ST.removePlayer(UI.edit.id); closeModal(); refresh(); },
     day: function (b) { UI.dayOff = +b.getAttribute('data-i'); UI.daily(); }, goDaily: function (b) { UI.goDaily(b.getAttribute('data-k')); }, challenge: function (b) { UI.sendChallenge(b.getAttribute('data-k')); },
     again: function () { var L = UI.last; if (L.mode === 'daily') UI.goDaily(L.key); else if (L.mode === 'nuki') UI.goNuki(); else UI.goLadder(L.key); },
-    share: function () { UI.share(); }, cardKind: function (b) { UI.shareKind = +b.getAttribute('data-v'); UI.share(); }, ladTab: function (b) { UI.honki = b.getAttribute('data-v') === '1'; UI.ladder(); }, bag: function () { UI.bag(); }, bagOpen: function () { UI.bagOpen(); }, bagClose: function () { closeModal(); refresh(); },
+    share: function () { UI.share(); }, meibaCard: function () { UI.shareKind = 1; UI.share(); }, cardKind: function (b) { UI.shareKind = +b.getAttribute('data-v'); UI.share(); }, ladTab: function (b) { UI.honki = b.getAttribute('data-v') === '1'; UI.ladder(); }, bag: function () { UI.bag(); }, bagOpen: function () { UI.bagOpen(); }, bagClose: function () { closeModal(); refresh(); },
     bagUse: function () { var it = UI.prize, p = ST.cur(); if (it) { p[it.kind] = it.def.id; ST.save(); toast(p.name + ' が「' + it.def.name + '」に 着がえました'); } closeModal(); refresh(); },
     famTab: function (b) { UI.famTab = b.getAttribute('data-v'); UI.family(); }, zTab: function (b) { UI.zukanTab = b.getAttribute('data-v'); UI.zukan(); },
     equip: function (b) { var p = ST.cur(); p[b.getAttribute('data-k')] = b.getAttribute('data-id'); ST.save(); UI.keepScroll = true; UI.zukan(); },
