@@ -8,7 +8,7 @@
 
   /* ── 遊ぶ人の顔(8種) ── */
   D.FACES = [
-    { id: 'boy', name: 'こども', style: 'boy', skin: '#ffd9b5', hair: '#2b1b12' },
+    { id: 'boy', name: '男の子', style: 'boy', skin: '#ffd9b5', hair: '#2b1b12' },
     { id: 'girl', name: '女の子', style: 'girl', skin: '#ffe0c2', hair: '#3a2216' },
     { id: 'dad', name: 'お父さん', style: 'dad', skin: '#f6cfa4', hair: '#231a16' },
     { id: 'mom', name: 'お母さん', style: 'mom', skin: '#ffe2c8', hair: '#2a1a14' },
