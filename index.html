@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#b3122a">
+<title>新春 はねつき大勝負</title>
+<meta name="description" content="タップひとつで打ち合う、お正月のはねつき対戦。打ちそこなうと顔に墨!ひとりで番付を勝ち上がっても、ふたりで向かい合っても。家族みんなで点数を競おう。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="はねつき">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:title" content="新春 はねつき大勝負">
+<meta property="og:description" content="タップひとつで打ち合う、お正月のはねつき対戦。打ちそこなうと顔に墨!ひとりで番付を勝ち上がっても、ふたりで向かい合っても。家族みんなで点数を競おう。">
+<meta property="og:image" content="https://roguepink.github.io/hanetsuki/ogp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="cv"></canvas>
+  <div id="safeProbe"></div>
+  <button id="pauseBtn" type="button" class="hidden" aria-label="ひとやすみ">II</button>
+  <div id="ui"></div>
+  <div id="modal" class="hidden"></div>
+  <div id="toast"></div>
+</div>
+<noscript><p style="padding:20px;color:#fff">このゲームは JavaScript をオンにすると遊べます。</p></noscript>
+<script src="js/assets.js"></script>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/bg.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/store.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script>
+'use strict';
+// LINE の中で開いたときだけ、1回だけ案内する(LINE の中は画面が小さく、ホーム画面にも入れられない)
+(function () {
+  var seenKey = 'hanetsuki-line-tip', seen = false;
+  try { seen = localStorage.getItem(seenKey) === '1'; } catch (e) {}
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  if (!/\bLine\//i.test(navigator.userAgent) || standalone || seen) return;
+  var bar = document.createElement('div');
+  bar.style.cssText = 'position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:99999;background:#fff8ea;color:#1c1210;border:3px solid #1c1210;border-radius:14px;padding:10px 40px 10px 12px;font:700 13px/1.5 system-ui,sans-serif';
+  bar.textContent = 'LINEの中だと画面が小さめです。右下の「…」(または右上の︙)から「ブラウザで開く」を選ぶと、大きく遊べて、ホーム画面にも入れられます。';
+  var x = document.createElement('button'); x.type = 'button'; x.setAttribute('aria-label', 'とじる'); x.textContent = '×';
+  x.style.cssText = 'position:absolute;top:4px;right:6px;width:32px;height:32px;padding:0;border:0;background:none;font:900 20px/1 system-ui;color:#1c1210;cursor:pointer';
+  x.addEventListener('click', function () { try { localStorage.setItem(seenKey, '1'); } catch (e) {} bar.remove(); });
+  bar.appendChild(x); addEventListener('load', function () { document.body.appendChild(bar); setTimeout(function () { try { localStorage.setItem(seenKey, '1'); } catch (e) {} bar.remove(); }, 8000); });
+})();
+// ホーム画面に入れられる(アプリのように開く)ための登録。file:// や 登録できない所では 何もしない
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+<script>
+  // はじめの画面(インストール / このまま遊ぶ)。install.js が出す。ホーム画面から開いたとき・#noinstall のときは出ない
+  window.INSTALL_GATE = { id: 'hanetsuki', name: '新春 はねつき大勝負', icon: 'icon-192.png', color: '#c8281e',
+    tagline: 'タップひとつの はねつき対戦。打ちそこなうと 顔に墨!',
+    desc: '羽根が丸に重なったらタップ。それだけで打ち合える、お正月のはねつきです。ミスするたびに顔に墨の落書きが入り、5つで負け。くせのある15人の番付を勝ち上がるもよし、1台のスマホを向かい合って持って、ふたりで勝負するもよし。',
+    points: ['指1本・タップだけ。子どもからお年寄りまで、説明なしで遊べる「やさしい」モードつき', 'ふたりで対戦は、勝った人が 負けた人の顔に 指で落書きできる', '毎日かわる「今日の一番勝負」と、家族の番付で 点数を競える', '羽子板・羽根・着物は 遊ぶだけで全部そろう。お金はいっさいかからない'],
+    shots: ['shots/1.jpg', 'shots/2.jpg', 'shots/3.jpg', 'shots/4.jpg'], badges: ['無料', '広告なし', '登録なし'], onPlay: function () { if (window.UI) UI.onGateClose(); } };
+</script>
+<script src="install.js"></script>
+</body>
+</html>
