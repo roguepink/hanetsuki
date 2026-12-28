@@ -81,7 +81,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 /* 札(カード)・しらせ */
 .card { background: #fff; border: 2px solid var(--cha); border-radius: 16px; padding: 12px; margin-bottom: 10px; }
 .card h3 { margin: 0 0 6px; font-size: 16px; color: var(--beni); }
-.vsface { display: flex; align-items: center; gap: 12px; }
+.vsface { display: flex; align-items: center; gap: 12px; clear: both; }
 .vsface canvas { flex: none; }
 .goal { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; padding: 4px 0; border-top: 1px dashed #d8c8a8; line-height: 1.35; }
 .goal i { font-style: normal; font-size: 19px; color: #d8cdb4; flex: none; }
@@ -102,7 +102,9 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .rankrow .no { flex: none; width: 30px; font-size: 20px; font-weight: 900; color: var(--beni); text-align: center; }
 .rankrow .nm { flex: 1; min-width: 0; font-weight: 800; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rankrow .nm small { display: block; font-size: 11px; color: var(--cha); font-weight: 700; }
-.rankrow .val { flex: none; font-weight: 900; font-size: 17px; color: var(--sumi); white-space: nowrap; }
+.rankrow .val { flex: none; font-weight: 900; font-size: 17px; color: var(--sumi); white-space: nowrap; text-align: right; line-height: 1.15; }
+.rankrow .val small { display: block; font-size: 13px; font-weight: 800; color: var(--cha); }
+@media (max-width: 359px) { .tabs { gap: 3px; } .tabs button { padding: 0; letter-spacing: -0.07em; border-width: 1.5px; } .rankrow { gap: 5px; padding: 4px 6px; } .rankrow .no { width: 20px; } .rankrow .nm { font-size: 14px; } .rankrow .val { font-size: 15px; } .rankrow .ed { width: 40px; } }
 .rankrow .ed { flex: none; width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--cha); background: #fff; font-size: 13px; font-weight: 800; }
 
 /* 図鑑 */
@@ -126,7 +128,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 #modal { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(30,8,10,.66); display: flex; align-items: center; justify-content: center; padding: 16px; pointer-events: auto; z-index: 20; touch-action: pan-y; }
 .box { position: relative; width: 100%; max-height: 94%; overflow-y: auto; background: var(--kami); border: 3px solid var(--sumi); border-radius: 20px; padding: 14px 14px; box-shadow: 0 6px 0 rgba(0,0,0,.4); }
 .xbtn { position: -webkit-sticky; position: sticky; top: 0; float: right; z-index: 3; width: 44px; height: 44px; margin: -8px -8px 0 4px; border-radius: 50%; border: 2px solid var(--sumi); background: #fff; font-size: 22px; font-weight: 900; line-height: 1; padding: 0; color: var(--sumi); box-shadow: 0 2px 0 var(--sumi); }
-.box h3 { min-height: 30px; }
+.box h3 { min-height: 38px; }
 .cardbig { display: block; margin: 0 auto; max-width: 100%; max-height: 46vh; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,.35); -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
 a.btn { text-decoration: none; } .btn.line { background: #06c755; color: #fff; }
 .box h3 { margin: 0 0 10px; text-align: center; font-size: 19px; color: var(--beni); }

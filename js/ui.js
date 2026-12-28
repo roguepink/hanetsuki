@@ -346,7 +346,7 @@
     h = '<div class="bar"><button type="button" class="back" data-act="title">← もどる</button><h2>家族の番付</h2><span class="side"></span></div>' +
       '<div class="tabs">' + tab('daily', '一番勝負') + tab('nuki', '何人抜き') + tab('ladder', '番付') + '</div><div class="scroll">' +
       list.map(function (p, i) {
-        var v = UI.famTab === 'daily' ? (p.daily[key] ? p.daily[key].score + '点' : 'まだ') : UI.famTab === 'nuki' ? (p.nuki ? p.nuki.n + '人 ' + p.nuki.score + '点' : 'まだ') : '★' + ST.starsOf(p), tr = ST.topRank(p);
+        var v = UI.famTab === 'daily' ? (p.daily[key] ? p.daily[key].score + '点' : 'まだ') : UI.famTab === 'nuki' ? (p.nuki ? p.nuki.n + '人抜き<small>' + p.nuki.score + '点</small>' : 'まだ') : '★' + ST.starsOf(p), tr = ST.topRank(p);
         return '<div class="rankrow' + (p.id === S.cur ? ' on' : '') + '"><span class="no">' + (i + 1) + '</span><span data-draw="pface" data-id="' + p.id + '" data-s="44"></span><span class="nm">' + esc(p.name) + '<small>' + (UI.famTab === 'ladder' ? (tr >= 0 ? D.RANKS[tr] + ' まで・金★' + ST.goldOf(p) : 'これから') : UI.famTab === 'nuki' ? (p.nuki ? (p.nuki.easy ? 'やさしい' : 'ふつう') : '') : (p.easy === false ? 'ふつう' : 'やさしい')) + '</small></span><span class="val">' + v + '</span><button type="button" class="ed" data-act="editPlayer" data-id="' + p.id + '">変更</button></div>';
       }).join('') +
       '<button type="button" class="btn white" data-act="addPlayer" style="width:100%;margin-top:6px">+ 遊ぶ人を足す</button><p class="note">「一番勝負」は きょうの点数。「変更」で 名前・顔を変えられます。</p></div>';
