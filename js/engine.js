@@ -420,6 +420,7 @@
   function nukiOpp(i, easy) {
     var D = window.DATA, o = D.OPP[i % D.OPP.length], ai = {}, k, n = Math.max(0, i - NUKI.fastFrom + 1), mx = 3;
     for (k in o.ai) ai[k] = o.ai[k];
+    if (i >= D.OPP.length) delete ai.renda;   // 2周目に入ってから 同じ顔が もう一度出る時は、連打を返せるしくみを 付けない
     ai.sig = o.ai.sig * Math.pow(easy ? NUKI.kE : NUKI.kN, i);
     if (n > 0) { ai.pace = Math.max(NUKI.paceMin, 1 - NUKI.pace * n); ai.spd = (o.ai.spd || 0.8) * (1 + NUKI.spd * n); }
     NUKI.max.forEach(function (q) { if (i >= q[0]) mx = q[1]; });   // 先へ行くほど 相手は 少ない墨で交代(1人が短い)
