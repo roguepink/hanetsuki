@@ -398,20 +398,20 @@
     // 下: 自分
     y = H - 68 - safeB;
     ctx.fillStyle = 'rgba(28,12,12,.62)'; rrect(6, y, W - 12, 62, 14); ctx.fill();
+    spGauge(a, false);   // 帯の光が 名前と墨の丸に かからないように、先に描く
     faceAt(a, 34, y + 31, 19, a.mood === 'joy' ? 'joy' : a.mood === 'sad' ? 'sad' : 'n');
     text(a.name, 64, y + 16, 15, '#fff', { align: 'left', lw: 3 });
     sumiSlots(W - 14 - 4 * 19 - 7, y + 16, a.sumi.length, 6.5, 19, a.max);
-    spGauge(a, false);
     if (m.phase === 'rally' && m.rally >= 3 && !G.cine) text('ラリー ' + m.rally, W / 2, 78 + safeT, 16 + Math.min(8, m.rally * 0.3), '#fff', { lw: 4 });
   }
   /* 必殺ゲージの帯。ふつう・ふたり対戦は、満タンになると 大きく光って「タップで 必殺!」(タップで使う)。やさしいは 自動 */
   function spGauge(s, twoP) {
     var full = s.gauge >= 100, wait = spWait(s), b = spBar(twoP, wait), k, label, hot = wait && !twoP && G.m.phase === 'rally' && G.m.spOff(s);   // hot = 相手が はしに寄っている(今が 使いどき)
-    if (wait) { k = 0.5 + 0.5 * Math.sin(G.t * (hot ? 18 : 9)); ctx.save(); ctx.shadowColor = hot ? '#fff6c8' : '#ffd24a'; ctx.shadowBlur = (hot ? 28 + 20 * k : 10 + 14 * k) * K * dpr; ctx.fillStyle = hot ? '#fff6c8' : '#ffd24a'; rrect(b.x - (hot ? 6 : 2), b.y - (hot ? 6 : 2), b.w + (hot ? 12 : 4), b.h + (hot ? 12 : 4), (b.h + (hot ? 12 : 4)) / 2); ctx.fill(); if (hot) ctx.fill(); ctx.restore(); }
+    if (wait) { k = 0.5 + 0.5 * Math.sin(G.t * (hot ? 12 : 9)); ctx.save(); ctx.shadowColor = hot ? '#fff6c8' : '#ffd24a'; ctx.shadowBlur = (hot ? 18 + 12 * k : 10 + 14 * k) * K * dpr; ctx.fillStyle = hot ? '#fff6c8' : '#ffd24a'; rrect(b.x - (hot ? 4 : 2), b.y - (hot ? 4 : 2), b.w + (hot ? 8 : 4), b.h + (hot ? 8 : 4), (b.h + (hot ? 8 : 4)) / 2); ctx.fill(); if (hot) ctx.fill(); ctx.restore(); }
     gaugeBar(b.x, b.y, b.w, b.h, s.gauge);
     if (hot) { ctx.save(); ctx.globalAlpha = 0.2 + 0.4 * k; ctx.fillStyle = '#fff'; rrect(b.x, b.y, b.w, b.h, b.h / 2); ctx.fill(); ctx.restore(); }   // 相手が はしに寄っている間は 帯そのものも 白く またたく
     if (wait) { ctx.lineWidth = hot ? 4.5 : 3; ctx.strokeStyle = hot ? '#ff2a1a' : '#c8281e'; rrect(b.x, b.y, b.w, b.h, b.h / 2); ctx.stroke(); }
-    label = !full ? (twoP ? '必殺' : '必殺ゲージ') : wait ? (twoP ? 'タップで 必殺!' : '☝ タップで 必殺!') : s.manual ? (twoP ? '次の一打で!' : 'かまえた! 次の「よい」以上で 必殺') : (twoP ? '必殺 いける!' : '必殺 いける! 次の一打で発動');
+    label = !full ? (twoP ? '必殺' : '必殺ゲージ') : wait ? (twoP ? 'タップで 必殺!' : hot ? '☝ いまだ! 必殺!' : '☝ タップで 必殺!') : s.manual ? (twoP ? '次の一打で!' : 'かまえた! 次の「よい」以上で 必殺') : (twoP ? '必殺 いける!' : '必殺 いける! 次の一打で発動');
     text(label, b.x + b.w / 2, b.y + b.h / 2 + 0.5, wait ? (twoP ? 16 : 19 + Math.sin(G.t * 9)) : 15, full ? '#7a1010' : '#fff', { edge: full ? 0 : undefined, lw: 3 });
   }
   function hud2(s) {   // ふたり対戦: 自分から見て 左下に 小さな顔・墨・ゲージ

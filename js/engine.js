@@ -26,7 +26,7 @@
          同じ球で「空ぶり+止まり中のタップ」が KARA[3] 回を超えたら 連打とみなし、そこからは 1回ごとに KARA[1] 秒 のびる(羽根を見て 1〜3回 押す人には かからない)。
          FAR = [ミリ秒, 秒]: 羽根が まだ遠い(丸に重なる FAR[0] ミリ秒より前)のに押した空ぶりは、止まりが FAR[1] 秒(でたらめに押しても 返せない。丸の近くで早まった人には かからない)。
        相手ごとに ai.kara = [止まり, のび, ふつうの のび, 回数] で変えられる。LOCK_MAX = のびても ここまで
-       ai.renda = 割合(0〜1)のある相手(はじめの3人)に「やさしい」で当たる時は、連打の長い止まりを やめる(止まりは いつも KARA[0] 秒)。
+       ai.renda = 割合(0〜1)のある相手(はじめの4人)に「やさしい」で当たる時は、連打の長い止まりを やめる(止まりは いつも KARA[0] 秒)。
          かわりに「連打している球」= 羽根が まだ相手の側にある(道のりの RENDA[0] より手前 で 丸の RENDA[2] ミリ秒より前)うちに押していて その球の2回目より後 / その球で KARA[3] 回より後 /
          ひとつ前の球を 連打で返した(同じラリーの間は 続きとみなす。羽根を見て よい時に1回で打てたら 終わり) は、
          「その球を返せるか」を 球ごとに1回だけ この割合で決める。返せる球は、丸の少し前(当たりの RENDA[1] ミリ秒前まで)から押していれば「おしい」として返る。
@@ -168,8 +168,9 @@
     if (s.lock > 0) {   // 止まっている間のタップ
       if (s.lock < 5) { var kr = m.kara(s), mash, pr = s.whiffN + s.lockTaps; s.lockTaps++;
         mash = !s.easy || s.whiffN + s.lockTaps > kr[3];
-        if (rn) { mash = m.rendaState(s, pr) === 2 && pr >= 2; s.queue = xn == null ? 0.5 : xn; }   // はじめの3人(やさしい): のびない。覚えておく。「あわてないで」は 返せない球の時だけ
-        else if (!s.easy) s.lock = Math.min(CFG.LOCK_MAX, s.lock + kr[2]);            // ふつう: 押すたびに 少しのびる
+        if (rn) { mash = m.rendaState(s, pr) === 2 && pr >= 2; s.queue = xn == null ? 0.5 : xn; }   // はじめの4人(やさしい): のびない。覚えておく。「あわてないで」は 返せない球の時だけ
+        else if (!s.easy && s.lockTaps === 1 && s.lock < 0.07 && !s.far) s.queue = xn == null ? 0.5 : xn;   // ふつう: 止まりが もうすぐ明ける時の 押し直し1回は のばさず 覚えておく(明けた時が 当たりの中なら打つ)
+        else if (!s.easy) { s.lock = Math.min(CFG.LOCK_MAX, s.lock + kr[2]); s.queue = null; }   // ふつう: 押すたびに 少しのびる
         else if (mash) { s.lock = Math.min(CFG.LOCK_MAX, s.lock + kr[1]); s.queue = null; }   // やさしい: 連打のときだけ のびる
         else if (!s.far) s.queue = xn == null ? 0.5 : xn;                                    // やさしい: 覚えておいて、明けた時が 当たりの中なら打つ
         m.ev.push({ k: 'locked', side: id, n: s.lockTaps, mash: mash }); }
@@ -191,6 +192,7 @@
     if (q === 'late' && i === 1) q = 'oshii';   // 連打・返せる球: 落ちる前なら 返る
     if (q === 'late') { s.swing = 0.001; s.lock = m.whiffLock(s, 0); s.st.streak = 0; m.ev.push({ k: 'whiff', side: id, why: 'late' }); return; }
     if (i === 2) { s.swing = 0.001; s.lock = 9; s.queue = null; s.st.streak = 0; m.ev.push({ k: 'whiff', side: id, why: 'mash' }); return; }   // 連打していて 返せない球
+    if (i === 1) s.st.renda = (s.st.renda || 0) + 1;   // 連打で返した球(結果の画面で「ふつう」に さそうかどうかに使う)
     m.hit(id, i === 1 ? 'oshii' : q, m.courseFor(s, xn));
   };
   /* 連打のあつかい(CFG.KARA の所の ai.renda)。rendaP = 割合(かからない時は null)。rendaState = 0 連打でない / 1 連打・返せる球 / 2 連打・返せない球。prior = その球で 今までに押した回数 */
@@ -206,7 +208,7 @@
   P.whiffLock = function (s, dt, fake) {
     var kr = this.kara(s), over, far = kr[4] || CFG.FAR, isFar = dt != null && dt < -far[0]; s.whiffN++; s.queue = null; s.far = false;
     if (!s.human || !s.easy) return fake || s.farTap || !this.S[this.other(s.id)].ai ? CFG.LOCK_LONG : CFG.LOCK;
-    if (this.rendaP(s) != null) return kr[0] + (this.rng() - 0.5) * CFG.KARA_J;   // はじめの3人: 長い止まりは なし
+    if (this.rendaP(s) != null) return kr[0] + (this.rng() - 0.5) * CFG.KARA_J;   // はじめの4人: 長い止まりは なし
     if (isFar) s.whiffN += Math.floor(far[2]) + (this.rng() < far[2] % 1 ? 1 : 0);                                             // 羽根が まだ遠いのに押した = 見ないで押している → 連打の数えに 足す
     over = s.whiffN + s.lockTaps - kr[3];
     if (over > 0) return Math.min(CFG.LOCK_MAX, kr[0] + kr[1] * over);        // 連打
@@ -382,7 +384,7 @@
   P.result = function () {
     var m = this, a = m.S.A, b = m.S.B;
     return { win: m.winner === 'A', winner: m.winner, mySumi: a.sumi.length, oppSumi: b.sumi.length, perfect: a.st.perfect, good: a.st.good, oshii: a.st.oshii, maxRally: m.maxRally, time: m.time,
-      maxStreak: a.st.maxStreak, special: a.st.special, spReturn: a.st.spReturn, spFinish: a.st.spFinish, comeback: m.winner === 'A' && a.st.was4, sumiA: a.sumi.slice(), sumiB: b.sumi.slice(), points: m.pointNo, hits: a.st.hits, course: a.st.course, weak: a.st.weak };
+      maxStreak: a.st.maxStreak, special: a.st.special, spReturn: a.st.spReturn, spFinish: a.st.spFinish, comeback: m.winner === 'A' && a.st.was4, sumiA: a.sumi.slice(), sumiB: b.sumi.slice(), points: m.pointNo, hits: a.st.hits, course: a.st.course, weak: a.st.weak, renda: a.st.renda || 0 };
   };
 
   /* 今日の一番勝負の点数(分かりやすい足し算)。引きのばしても増えない: 速く勝つ・墨を受けない・かんぺきの「割合」が大きい */

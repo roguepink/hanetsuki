@@ -40,7 +40,7 @@
       ai: { sig: 98, spd: 0.52, acc: 0.3, smash: 0.4, gauge: 0.3, kara: [0.2, 0.3, 0.06, 4, [600, 0.5, 1.35]], renda: 0.83 }, goal: { k: 'keep', n: 2 } },
     { id: 'otedama', name: 'おてだま ばあちゃん', bg: 'yuki', kuse: '高く上げて じらしてくる', hint: '高い球は よく見て、落ちてきたら タップ',
       face: { style: 'baa', skin: '#fbdcc0', hair: '#dcd8d2' }, kimono: 'k_kanoko', paddle: 'p_tsuru1', hane: 'h3',
-      ai: { sig: 88, spd: 0.7, acc: 0.4, lob: 0.45, gauge: 0.3, weak: 'R', weakK: 1.4, kara: [0.2, 0.3, 0.06, 4, [600, 0.5, 1.35]] }, goal: { k: 'perfect', n: 6 } },
+      ai: { sig: 88, spd: 0.7, acc: 0.4, lob: 0.45, gauge: 0.3, weak: 'R', weakK: 1.4, kara: [0.2, 0.3, 0.06, 4, [600, 0.5, 1.35]], renda: 0.8 }, goal: { k: 'perfect', n: 6 } },
     { id: 'shishi', name: '獅子舞 ししまる', boss: true, bg: 'ennichi', kuse: '【ボス】かみつき強打と、だましの ゆる球', hint: '強打のかまえでも、ゆるい球のときがある',
       face: { style: 'shishi' }, kimono: 'k_karakusa', paddle: 'p_kin1', hane: 'h4',
       ai: { sig: 80, spd: 0.8, acc: 0.45, smash: 0.35, feint: 0.25, gauge: 0.45 }, goal: { k: 'special', n: 1 } },

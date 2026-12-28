@@ -274,7 +274,7 @@
           '<div class="row"><button type="button" class="btn white sm" data-act="share">札を送る</button>' + (L.mode === 'daily' ? '<button type="button" class="btn white sm" data-act="challenge" data-k="' + L.key + '">挑戦状</button>' : '') + '<button type="button" class="btn white sm" data-act="' + (L.mode === 'ladder' ? 'ladder' : 'daily') + '">もどる</button></div></div>');
     root = put(h, 'res dim' + (UI.meiba && UI.meiba.top ? ' mb' : '')); root.querySelector('#cardSlot').appendChild(card);
     // 3勝したら 1回だけ「ふつう」にさそう
-    if (!keep && r.win && L.p.easy !== false && S.stats.wins >= 3 && !S.seen.invite) {
+    if (!keep && r.win && L.p.easy !== false && S.stats.wins >= 3 && !S.seen.invite && (r.renda || 0) <= r.perfect + r.good) {   // 連打で勝った試合のあとは さそわない(ふつうは 連打では打てないので)
       S.seen.invite = 1; ST.save();
       setTimeout(function () { if (UI.scr === 'result' && !modalOpen()) modal('<h3>「ふつう」に 挑戦?</h3><p>画面の 左・まん中・右をタップして、自分で ねらえるようになります。</p><p>「ふつう」で取った星は <b style="color:#b8861a">金色</b>に。前に取った銀の星も、取り直すと 金に上がります。</p><p class="note">あとからでも、相手の紹介の窓で いつでも切りかえられます。</p><button type="button" class="btn" data-act="inviteYes">ふつうに してみる</button><button type="button" class="btn white sm" data-act="closeModal">やさしいの まま</button>', true); }, 1300);
     }
