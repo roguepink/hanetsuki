@@ -24,7 +24,7 @@
   /* ── 相手(15人)。数字ではなく「くせ」で個性を出す ──
      sig: タイミングのばらつき(ミリ秒。小さいほど上手) / spd: 足の速さ / acc: 遠くをねらう確率
      weak: 苦手な側('L'=画面の左 'R'=右) / smash・lob・curve・clone・wind・drop・feint: その球を打つ確率
-     gauge: 必殺ゲージのたまりやすさ / goal: 星2つめの目標 */
+     gauge: 必殺ゲージのたまりやすさ / spMax: 必殺は1試合にこの回数まで / band: 勝っていると ゆだんし、負けていると 本気になる度合い / goal: 星2つめの目標 */
   D.OPP = [
     { id: 'hana', name: 'はなちゃん', bg: 'jinja', kuse: 'はじめたばかり。ゆっくり のんびり', hint: 'まずは タイミングよく タップ!',
       face: { style: 'girl', skin: '#ffe0c2', hair: '#4a2a18', ribbon: '#ff5a7a' }, kimono: 'k_ume', paddle: 'p_ume1', hane: 'h0',
@@ -55,22 +55,22 @@
       ai: { sig: 63, spd: 0.7, acc: 0.6, wind: 0.5, lob: 0.2, gauge: 0.55 }, goal: { k: 'rally', n: 15 } },
     { id: 'karuta', name: 'かるた女王 さくや', bg: 'ennichi', kuse: '反応がはやい。ラリーが続くほど強い', hint: '長引かせず、強打と必殺で決めよう',
       face: { style: 'mom', skin: '#ffe4cc', hair: '#1c1420', kanzashi: '#ffd24a' }, kimono: 'k_seigaiha', paddle: 'p_ougi1', hane: 'h9',
-      ai: { sig: 60, spd: 1.05, acc: 0.6, smash: 0.15, tough: 1, gauge: 0.6 }, goal: { k: 'special', n: 1 } },
+      ai: { sig: 68, spd: 1.05, acc: 0.5, smash: 0.15, tough: 1, gauge: 0.5 }, goal: { k: 'special', n: 1 } },
     { id: 'futa', name: '風の子 ふうた', bg: 'dote', kuse: '風を呼ぶうえに、魔球も打つ', hint: '風と魔球。ねらいの丸をよく見て',
       face: { style: 'boy', skin: '#f9d0a4', hair: '#2d6a6a', hachimaki: '#5ad1d1' }, kimono: 'k_asanoha', paddle: 'p_tako2', hane: 'h10',
-      ai: { sig: 58, spd: 1.0, acc: 0.65, wind: 0.35, curve: 0.3, gauge: 0.6 }, goal: { k: 'perfect', n: 14 } },
+      ai: { sig: 62, spd: 1.0, acc: 0.6, wind: 0.35, curve: 0.3, gauge: 0.6 }, goal: { k: 'perfect', n: 14 } },
     { id: 'fuku', name: '福の神 ふくふく', bg: 'ennichi', kuse: '必殺ゲージが すぐたまる', hint: '必殺は「かんぺき」でだけ打ち返せる',
       face: { style: 'fuku' }, kimono: 'k_kin', paddle: 'p_tai1', hane: 'h11',
-      ai: { sig: 56, spd: 0.9, acc: 0.6, lob: 0.15, smash: 0.2, gauge: 1.7 }, goal: { k: 'spreturn', n: 1 } },
+      ai: { sig: 56, spd: 0.9, acc: 0.6, lob: 0.15, smash: 0.2, gauge: 1.7, spMax: 5 }, goal: { k: 'spreturn', n: 1 } },
     { id: 'rival', name: '影の羽子板師 くろがね', bg: 'take', kuse: '分身・魔球・強打。なんでも打つ', hint: 'かまえを見て、次の球を読もう',
       face: { style: 'dad', skin: '#e9c39a', hair: '#15151c', eyepatch: true, brow: 2 }, kimono: 'k_ichimatsu2', paddle: 'p_daruma2', hane: 'h7',
-      ai: { sig: 52, spd: 1.05, acc: 0.75, clone: 0.22, curve: 0.22, smash: 0.25, gauge: 0.7 }, goal: { k: 'keep', n: 2 } },
-    { id: 'hinode', name: '初日の出の神さま', boss: true, bg: 'fuji', kuse: '【横綱】すべての球と、まばゆい必殺', hint: '落ちついて、1球ずつ',
+      ai: { sig: 58, spd: 1.0, acc: 0.6, clone: 0.22, curve: 0.22, smash: 0.25, gauge: 0.7 }, goal: { k: 'keep', n: 2 } },
+    { id: 'hinode', name: '初日の出の神さま', boss: true, bg: 'fuji', kuse: '【横綱】すべての球と、まばゆい必殺', hint: 'こちらが勝っていると 本気を出してくる。落ちついて、1球ずつ',
       face: { style: 'hinode' }, kimono: 'k_kin2', paddle: 'p_hinode2', hane: 'h4',
-      ai: { sig: 44, spd: 1.1, acc: 0.8, clone: 0.15, curve: 0.2, smash: 0.25, lob: 0.12, wind: 0.15, tough: 1, gauge: 0.85 }, goal: { k: 'rally', n: 20 } },
+      ai: { sig: 45, spd: 1.2, acc: 0.53, clone: 0.15, curve: 0.2, smash: 0.25, lob: 0.12, wind: 0.15, gauge: 0.9, band: 0.55, spMax: 4 }, goal: { k: 'rally', n: 20 } },
     { id: 'moko', name: '干支のひつじ もこ', secret: true, bg: 'fuji', kuse: '【ひみつ】ふわふわ浮いて、ストンと落ちる', hint: 'ふわふわ球は 落ちはじめが勝負',
       face: { style: 'sheep', skin: '#fff3e4', hair: '#fffdf6' }, kimono: 'k_ume2', paddle: 'p_hitsuji1', hane: 'h3',
-      ai: { sig: 48, spd: 1.0, acc: 0.7, drop: 0.5, lob: 0.15, gauge: 0.8 }, goal: { k: 'perfect', n: 20 } }
+      ai: { sig: 46, spd: 1.1, acc: 0.72, drop: 0.35, lob: 0.05, smash: 0.15, gauge: 0.8, band: 0.45, spMax: 4 }, goal: { k: 'perfect', n: 20 } }
   ];
 
   /* ── 羽子板の絵柄(32種)。絵の種類 m × 色 ── */
@@ -164,7 +164,7 @@
     { id: 'day3', name: '三日つづけた', d: '一番勝負を 3日ぶん遊ぶ', t: function (s) { return s.dailyDays >= 3; } },
     { id: 'day7', name: '七日つづけた', d: '一番勝負を 7日ぶん遊ぶ', t: function (s) { return s.dailyDays >= 7; } },
     { id: 'sc3000', name: '三千点', d: '一番勝負で 3000点', t: function (s) { return s.dailyBest >= 3000; } },
-    { id: 'sc4500', name: '四千五百点', d: '一番勝負で 4500点', t: function (s) { return s.dailyBest >= 4500; } },
+    { id: 'sc4500', name: '五千点', d: '一番勝負で 5000点', t: function (s) { return s.dailyBest >= 5000; } },
     { id: 'vs1', name: 'ふたりで勝負', d: 'ふたりで対戦を 1回遊ぶ', t: function (s) { return s.vs >= 1; } },
     { id: 'vs5', name: 'ふたりで五番', d: 'ふたりで対戦を 5回遊ぶ', t: function (s) { return s.vs >= 5; } },
     { id: 'raku', name: '落書き名人', d: '負けた人の顔に 落書きする', t: function (s) { return s.scribble >= 1; } },

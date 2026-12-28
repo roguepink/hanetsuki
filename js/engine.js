@@ -7,14 +7,14 @@
     LAND: 0.2,           // 打つ高さを過ぎてから 地面に落ちるまでの秒
     WIN: { n: [60, 125, 200], e: [90, 170, 250] },   // かんぺき・よい・おしい の幅(ミリ秒)。n=ふつう e=やさしい
     EASY_SLOW: 1.16,     // やさしいモードの人へ飛ぶ球は 少しゆっくり
-    RALLY_UP: 0.021, RALLY_MIN: 0.6,   // ラリーが続くほど速くなる
+    RALLY_UP: 0.026, RALLY_MIN: 0.55,   // ラリーが続くほど速くなる
     Q: { perfect: 0.84, good: 1, oshii: 1.3 },
     TYPE: { normal: 1, serve: 1.15, smash: 0.7, lob: 1.7, curve: 1.06, clone: 1.1, wind: 1.05, drop: 1.3, special: 0.6 },
     PEAK: { normal: 1.0, serve: 1.1, smash: 0.5, lob: 2.05, curve: 1.0, clone: 1.0, wind: 1.1, drop: 1.5, special: 0.55 },
     SPOTS: [-0.66, 0, 0.66],
     SPD: 0.88, SPD_EASY: 1.08, RECENTER: 0.32,   // 足の速さ(1秒に進む幅)
     REACH: 0.12, STRAIN_W: 0.42, STRAIN_K: 0.55, // 追いつけないと タイミングの幅がせまくなる
-    GAUGE: { perfect: 9, good: 3, oshii: 0 }, BEHIND: 1.5,
+    GAUGE: { perfect: 9, good: 3, oshii: 0 }, BEHIND: 1.5, COURSE: 4, EASE_ACC: 1.5,
     SUMI_MAX: 5, POINT_T: 2.7, INTRO_T: 1.7, END_T: 2.6,
     HAND: 0.13, HZ: 0.5
   };
@@ -25,11 +25,11 @@
     m.opt = opt; m.rng = opt.rng || Math.random; m.twoP = !!opt.twoP;
     m.S = { A: mk('A', opt.A), B: mk('B', opt.B) };
     m.phase = 'intro'; m.pt = 0; m.time = 0; m.rally = 0; m.maxRally = 0; m.shot = null; m.server = 'A'; m.serveT = 0;
-    m.ev = []; m.done = false; m.winner = null; m.lastPointBy = null; m.pointNo = 0; m.hold = false;
+    m.ev = []; m.done = false; m.decided = false; m.winner = null; m.lastPointBy = null; m.pointNo = 0; m.hold = false;
     function mk(id, o) {
       return { id: id, human: !!o.human, easy: !!o.easy, ai: o.ai || null, bot: o.bot || null, look: o.look, name: o.name || '',
-        x: 0, sumi: [], gauge: 0, swing: 0, lock: 0, plan: null, err: null, mood: 'n', lunge: 0, run: 0, lean: 0,
-        st: { perfect: 0, good: 0, oshii: 0, streak: 0, maxStreak: 0, special: 0, spReturn: 0, spFinish: 0, was4: false, hits: 0 } };
+        x: 0, sumi: (o.sumi0 || []).slice(), max: o.max || CFG.SUMI_MAX, gauge: 0, swing: 0, lock: 0, plan: null, err: null, mood: 'n', lunge: 0, run: 0, lean: 0,
+        st: { perfect: 0, good: 0, oshii: 0, streak: 0, maxStreak: 0, special: 0, spReturn: 0, spFinish: 0, was4: false, hits: 0, course: 0 } };
     }
   }
   var P = Match.prototype;
@@ -82,30 +82,39 @@
     return sh;
   };
 
+  /* 強い相手の「ゆだん」と「本気」: 相手が勝っているほど 少し雑になり、負けているほど 引きしまる(band が大きいほど 差がつく)。
+     接戦になりやすく、ふつうの人にも勝ち目が出て、上手い人にも歯ごたえが残る */
+  P.ease = function (s) { var b = s.ai && s.ai.band; if (!b) return 0; return clamp(b * (this.S[this.other(s.id)].sumi.length - s.sumi.length), -0.5, 0.9); };
+
   /* AI が次に打つ球を決める(かまえとして 先に見せる) */
   P.planFor = function (s, foe, incoming) {
-    var m = this, ai = s.ai || {}, r = m.rng(), type = 'normal', acc = 0, tx, spots = CFG.SPOTS, far;
+    var m = this, ai = s.ai || {}, r = m.rng(), type = 'normal', acc = 0, tx, spots = CFG.SPOTS, far, aim = clamp((ai.acc || 0.3) * (1 - CFG.EASE_ACC * m.ease(s)), 0.08, 0.95);
     var list = [['smash', ai.smash], ['lob', ai.lob], ['curve', ai.curve], ['clone', ai.clone], ['wind', ai.wind], ['drop', ai.drop], ['feint', ai.feint]];
     for (var i = 0; i < list.length; i++) { acc += list[i][1] || 0; if (r < acc) { type = list[i][0]; break; } }
     if (s.gauge >= 100) type = 'special';
     else if (incoming.q === 'oshii' && incoming.type !== 'serve') type = 'smash';
     far = foe.x > 0.15 ? spots[0] : foe.x < -0.15 ? spots[2] : spots[m.rng() < 0.5 ? 0 : 2];
-    tx = m.rng() < (ai.acc || 0.3) ? far : spots[Math.floor(m.rng() * 3)];
+    tx = m.rng() < aim + (Math.abs(foe.x) > 0.4 ? aim * 0.25 : 0) ? far : spots[Math.floor(m.rng() * 3)];
+    if (type === 'special') tx = (m.rng() - 0.5) * 0.5;   // 必殺は まん中寄り(タイミングだけの勝負にする)
     s.plan = { type: type, tx: tx + (m.rng() - 0.5) * 0.1 };
   };
 
   /* 追いつけていない度合い(0〜1) */
   P.strain = function (s, sh) { var d = Math.abs(s.x - (this.shotX(sh, Math.min(sh.u, 1)) + this.handOff(s.id))); return clamp((d - CFG.REACH) / CFG.STRAIN_W, 0, 1); };
 
+  /* タイミングの幅の倍率(追いつけないと せまくなる。必殺の球には かけない = 遠くへ打たれても 幅は同じ) */
+  P.fOf = function (s, sh) { return sh.type === 'special' ? 1 : 1 - CFG.STRAIN_K * this.strain(s, sh); };
+
   /* タイミングの判定。dt はミリ秒(- は早い) */
   P.judge = function (s, sh, dt) {
-    var w = this.win(s), f = 1 - CFG.STRAIN_K * this.strain(s, sh), a = Math.abs(dt);
+    var w = this.win(s), f = this.fOf(s, sh), a = Math.abs(dt);
     if (dt < -w[2] * f) return 'early';
     if (a <= w[0] * f) return 'perfect';
     if (a <= w[1] * f) return 'good';
     if (a <= w[2] * f) return 'oshii';
     return 'late';
   };
+  P.skipPoint = function (minT) { var T = this.opt.pointT != null ? this.opt.pointT : CFG.POINT_T; if (this.phase === 'point' && this.pt >= minT && this.pt < T - 0.26) { this.pt = T - 0.26; return true; } return false; };
   P.dtOf = function (sh) { return (sh.u - 1) * sh.T * 1000; };
 
   /* 人のタップ。xn は 画面の横の位置(0〜1)。*/
@@ -113,6 +122,7 @@
     var m = this, s = m.S[id], sh = m.shot, q, i, d, w;
     if (m.done || m.hold) return;
     if (m.phase === 'serve') { if (m.server === id && m.serveT > 0.25) m.serve(id, xn); return; }
+    if (m.phase === 'point' && m.pt < 0.4 && m.lastLoser === id && m.lastWhy === 'drop' && !m.lateShown && s.lock <= 0) { m.lateShown = true; s.swing = 0.001; m.ev.push({ k: 'whiff', side: id, why: 'late' }); return; }   // 落ちたあとのタップ →「おそい!」
     if (m.phase !== 'rally' || !sh) return;
     if (sh.to !== id) { if (s.swing <= 0) s.swing = 0.001; return; }
     if (s.lock > 0) return;
@@ -124,7 +134,7 @@
       m.ev.push({ k: 'whiff', side: id, why: d });
       return;
     }
-    if (q === 'late') return;
+    if (q === 'late') { s.swing = 0.001; s.lock = 0.36; s.st.streak = 0; m.ev.push({ k: 'whiff', side: id, why: 'late' }); return; }
     m.hit(id, q, m.courseFor(s, xn));
   };
   P.courseFor = function (s, xn) {
@@ -142,7 +152,7 @@
 
   /* 打ち返しが決まった */
   P.hit = function (id, q, tx) {
-    var m = this, s = m.S[id], foe = m.S[m.other(id)], sh = m.shot, type = 'normal', g, strain = m.strain(s, sh), wasSpecial = sh.type === 'special';
+    var m = this, s = m.S[id], foe = m.S[m.other(id)], sh = m.shot, type = 'normal', g, strain = m.strain(s, sh), wasSpecial = sh.type === 'special', course = false;
     if (wasSpecial && q !== 'perfect' && !(s.human && s.easy && q === 'good')) {   // 必殺は「かんぺき」でだけ返せる(やさしいモードは「よい」でも)
       s.swing = 0.001; s.lock = 9; m.ev.push({ k: 'blown', side: id, q: q }); return;
     }
@@ -162,27 +172,31 @@
       else if (pl.type === 'feint') type = 'drop';
       else type = pl.type === 'special' ? 'normal' : pl.type;
     }
+    // 相手のいない側へ打てたら「いいコース!」(ゲージが多めにたまる)
+    if (s.human && type !== 'special' && q !== 'oshii' && Math.abs(foe.x) > 0.25 && Math.abs(tx) > 0.3 && foe.x * tx < 0) { course = true; s.st.course++; g += CFG.COURSE; }
     if (type === 'special') { s.gauge = 0; s.st.special++; } else s.gauge = Math.min(100, s.gauge + g);
+    if (s.ai && s.ai.spMax != null && s.st.special >= s.ai.spMax) s.gauge = 0;   // 相手の必殺は 1試合に spMax 回まで
     s.swing = 0.001; s.lunge = strain > 0.35 ? (m.shotX(sh, 1) + m.handOff(id) > s.x ? 1 : -1) * strain : 0;
     var hx = m.shotX(sh, Math.min(sh.u, 1)), nsh;
     nsh = m.launch(id, q, type, tx);
     nsh.x0 = hx;
-    m.ev.push({ k: 'hit', side: id, q: q, type: type, rally: m.rally, strain: strain, chance: type === 'smash' && s.human, ret: wasSpecial });
+    m.ev.push({ k: 'hit', side: id, q: q, type: type, rally: m.rally, strain: strain, chance: type === 'smash' && s.human, ret: wasSpecial, course: course });
   };
 
   P.point = function (loser, why) {
     var m = this, s = m.S[loser], w = m.S[m.other(loser)], mark, sh = m.shot;
     mark = m.pickSumi(s); s.sumi.push(mark);
     if (s.sumi.length >= 4) s.st.was4 = true;
-    if (sh && sh.type === 'special' && s.sumi.length >= CFG.SUMI_MAX) w.st.spFinish++;
-    m.phase = 'point'; m.pt = 0; m.pointNo++; m.lastLoser = loser; s.mood = 'sad'; w.mood = 'joy'; s.st.streak = 0;
+    if (sh && sh.type === 'special' && s.sumi.length >= s.max) w.st.spFinish++;
+    m.phase = 'point'; m.pt = 0; m.pointNo++; m.lastLoser = loser; m.lastWhy = why; m.lateShown = false; s.mood = 'sad'; w.mood = 'joy'; s.st.streak = 0;
     m.ev.push({ k: 'point', loser: loser, why: why, mark: mark, n: s.sumi.length, rally: m.rally, special: !!(sh && sh.type === 'special') });
+    if (s.sumi.length >= s.max) { m.decided = true; m.winner = m.other(loser); m.ev.push({ k: 'decided', winner: m.winner }); }   // 勝負が決まった(記録は ここで残す)
   };
 
   P.update = function (dt) {
     var m = this, S = m.S, sh = m.shot, id, s, tx, sp, dx, st, i, dc, sig, T;
     if (m.done) return;
-    if (m.phase !== 'intro' && m.phase !== 'end') m.time += dt;
+    if (m.phase !== 'intro' && m.phase !== 'end' && !m.decided) m.time += dt;
     for (id in S) {
       s = S[id];
       if (s.swing > 0) { s.swing += dt / 0.3; if (s.swing >= 1) s.swing = 0; }
@@ -212,7 +226,7 @@
         if (s.err == null) {
           T = sh.T0;
           if (s.bot) sig = s.bot.sig * Math.pow(CFG.T0 / T, 0.5);
-          else { sig = s.ai.sig * Math.max(0.8, Math.pow(CFG.T0 / T, 0.85)) * (s.ai.tough ? 1 : 1 + 0.012 * m.rally); if (s.ai.weak && ((s.ai.weak === 'L') === (sh.x1 < -0.3)) && Math.abs(sh.x1) > 0.3) sig *= 1.9; if (sh.decoys || sh.type === 'curve') sig *= 1.15; }
+          else { sig = s.ai.sig * (1 + m.ease(s)) * Math.max(0.8, Math.pow(CFG.T0 / T, 0.85)) * (s.ai.tough ? 1 : 1 + 0.012 * m.rally); if (s.ai.weak && ((s.ai.weak === 'L') === (sh.x1 < -0.3)) && Math.abs(sh.x1) > 0.3) sig *= 1.9; if (sh.decoys || sh.type === 'curve') sig *= 1.15; }
           s.err = m.gauss() * sig;
           if (s.bot && s.bot.fooled && (sh.decoys || sh.type === 'drop' || sh.type === 'lob') && m.rng() < s.bot.fooled) s.err -= 260;
         }
@@ -229,8 +243,8 @@
       m.pt += dt;
       if (m.pt >= (m.opt.pointT != null ? m.opt.pointT : CFG.POINT_T)) {
         s = S[m.lastLoser];
-        if (s.sumi.length >= CFG.SUMI_MAX) { m.phase = 'end'; m.pt = 0; m.winner = m.other(m.lastLoser); m.ev.push({ k: 'end', winner: m.winner }); S[m.winner].mood = 'joy'; s.mood = 'sad'; }
-        else { m.phase = 'serve'; m.serveT = 0; m.server = m.lastLoser; m.shot = null; S.A.mood = S.B.mood = 'n'; S.A.lock = S.B.lock = 0; m.ev.push({ k: 'ready', server: m.server, mp: (S.A.sumi.length === 4 || S.B.sumi.length === 4) }); }
+        if (s.sumi.length >= s.max) { m.phase = 'end'; m.pt = 0; m.winner = m.other(m.lastLoser); m.ev.push({ k: 'end', winner: m.winner }); S[m.winner].mood = 'joy'; s.mood = 'sad'; }
+        else { m.phase = 'serve'; m.serveT = 0; m.server = m.lastLoser; m.shot = null; S.A.mood = S.B.mood = 'n'; S.A.lock = S.B.lock = 0; m.ev.push({ k: 'ready', server: m.server, mp: (S.A.sumi.length === S.A.max - 1 || S.B.sumi.length === S.B.max - 1) }); }
       }
       return;
     }
@@ -241,18 +255,30 @@
   P.result = function () {
     var m = this, a = m.S.A, b = m.S.B;
     return { win: m.winner === 'A', winner: m.winner, mySumi: a.sumi.length, oppSumi: b.sumi.length, perfect: a.st.perfect, good: a.st.good, oshii: a.st.oshii, maxRally: m.maxRally, time: m.time,
-      maxStreak: a.st.maxStreak, special: a.st.special, spReturn: a.st.spReturn, spFinish: a.st.spFinish, comeback: m.winner === 'A' && a.st.was4, sumiA: a.sumi.slice(), sumiB: b.sumi.slice(), points: m.pointNo };
+      maxStreak: a.st.maxStreak, special: a.st.special, spReturn: a.st.spReturn, spFinish: a.st.spFinish, comeback: m.winner === 'A' && a.st.was4, sumiA: a.sumi.slice(), sumiB: b.sumi.slice(), points: m.pointNo, hits: a.st.hits, course: a.st.course };
   };
 
-  /* 今日の一番勝負の点数(分かりやすい足し算) */
+  /* 今日の一番勝負の点数(分かりやすい足し算)。引きのばしても増えない: 速く勝つ・墨を受けない・かんぺきの「割合」が大きい */
+  function pfRate(r) { var h = r.hits != null ? r.hits : (r.perfect + r.good + r.oshii); return h > 0 ? Math.round(r.perfect / h * 100) : 0; }
   function dailyScore(r, easy) {
-    var parts = [
-      ['相手につけた墨 ' + r.oppSumi + 'こ × 200', r.oppSumi * 200],
+    var rate = pfRate(r), parts = [
+      ['相手につけた墨 ' + r.oppSumi + 'こ×200', r.oppSumi * 200],
       ['勝ち', r.win ? 1000 : 0],
-      ['受けなかった墨 ' + (5 - r.mySumi) + 'こ × 200', r.win ? (5 - r.mySumi) * 200 : 0],
-      ['かんぺき ' + r.perfect + '回 × 30', Math.min(40, r.perfect) * 30],
-      ['最長ラリー ' + r.maxRally + '回 × 20', Math.min(50, r.maxRally) * 20],
-      ['速さ(' + Math.round(r.time) + '秒)', r.win ? Math.max(0, Math.round(180 - r.time)) * 3 : 0]
+      ['受けなかった墨 ' + (5 - r.mySumi) + 'こ×300', r.win ? (5 - r.mySumi) * 300 : 0],
+      ['かんぺきの割合 ' + rate + '%', Math.max(0, rate - 50) * 50],
+      ['速さ ' + Math.round(r.time) + '秒', r.win ? Math.max(0, Math.round(150 - r.time)) * 10 : 0],
+      ['最長ラリー ' + r.maxRally + '回', Math.min(20, r.maxRally) * 10]
+    ], sum = 0;
+    parts.forEach(function (p) { sum += p[1]; });
+    if (!easy) { var bonus = Math.round(sum * 0.2); parts.push(['「ふつう」で +20%', bonus]); sum += bonus; }
+    return { total: sum, parts: parts };
+  }
+  /* 何人抜きの点数。t = { n: 抜いた人数, sumi: 相手につけた墨の合計, perfect, hits } */
+  function nukiScore(t, easy) {
+    var rate = t.hits > 0 ? Math.round(t.perfect / t.hits * 100) : 0, parts = [
+      ['抜いた人数 ' + t.n + '人×1000', t.n * 1000],
+      ['相手につけた墨 ' + t.sumi + 'こ×100', t.sumi * 100],
+      ['かんぺきの割合 ' + rate + '%', Math.max(0, rate - 50) * 20]
     ], sum = 0;
     parts.forEach(function (p) { sum += p[1]; });
     if (!easy) { var bonus = Math.round(sum * 0.2); parts.push(['「ふつう」で +20%', bonus]); sum += bonus; }
@@ -261,15 +287,15 @@
 
   /* 試し用: 絵なしで n 試合まわして、数字を出す */
   function sim(oppAi, n, bot, easy, seed) {
-    var out = { n: n, wins: 0, time: 0, rally: 0, rallies: 0, maxRally: 0, mySumi: 0, oppSumi: 0, perfect: 0, hits: 0, special: 0, points: 0 }, i, m, r, guard, rng = seed ? window.STORE.rng(seed) : Math.random;
+    var out = { n: n, wins: 0, time: 0, rally: 0, rallies: 0, maxRally: 0, mySumi: 0, oppSumi: 0, perfect: 0, hits: 0, special: 0, oppSp: 0, points: 0 }, i, m, r, guard, rng = seed ? window.STORE.rng(seed) : Math.random;
     for (i = 0; i < n; i++) {
       m = new Match({ A: { human: true, easy: !!easy, bot: bot }, B: { human: false, ai: oppAi }, rng: rng });
       guard = 0; while (!m.done && guard++ < 200000) { m.update(1 / 60); m.ev.length = 0; }
       r = m.result(); if (r.win) out.wins++; out.time += r.time + CFG.INTRO_T + CFG.END_T; out.maxRally = Math.max(out.maxRally, r.maxRally);
-      out.mySumi += r.mySumi; out.oppSumi += r.oppSumi; out.perfect += r.perfect; out.hits += m.S.A.st.hits + m.S.B.st.hits; out.points += r.points; out.special += r.special + m.S.B.st.special;
+      out.mySumi += r.mySumi; out.oppSumi += r.oppSumi; out.perfect += r.perfect; out.hits += m.S.A.st.hits + m.S.B.st.hits; out.points += r.points; out.special += r.special + m.S.B.st.special; out.oppSp += m.S.B.st.special;
     }
-    out.winRate = out.wins / n; out.avgTime = out.time / n; out.avgRally = out.hits / out.points; out.avgSumi = out.mySumi / n; out.avgPerfect = out.perfect / n; out.avgSpecial = out.special / n;
+    out.winRate = out.wins / n; out.avgTime = out.time / n; out.avgRally = out.hits / out.points; out.avgSumi = out.mySumi / n; out.avgPerfect = out.perfect / n; out.avgSpecial = out.special / n; out.avgOppSp = out.oppSp / n;
     return out;
   }
-  window.ENGINE = { CFG: CFG, Match: Match, dailyScore: dailyScore, sim: sim, BOTS: { beginner: { sig: 115, aim: 0, fooled: 0.35 }, average: { sig: 64, aim: 0.5, fooled: 0.12 }, expert: { sig: 40, aim: 0.9, fooled: 0.03 } } };
+  window.ENGINE = { CFG: CFG, Match: Match, dailyScore: dailyScore, nukiScore: nukiScore, pfRate: pfRate, sim: sim, BOTS: { beginner: { sig: 115, aim: 0, fooled: 0.35 }, average: { sig: 64, aim: 0.5, fooled: 0.12 }, expert: { sig: 40, aim: 0.9, fooled: 0.03 } } };
 })();

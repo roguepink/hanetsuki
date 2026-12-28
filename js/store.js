@@ -76,7 +76,7 @@
     var st = pick(styles), face = { style: st, skin: pick(skins), hair: (st === 'jii' || st === 'baa') ? '#e8e6e0' : pick(hairs) };
     if (r() < 0.5 && st !== 'girl' && st !== 'mom') face.hachimaki = pick(['#ffffff', '#e23b3b', '#ffd24a', '#5ad1d1']);
     var kim = D.KIMONO.filter(function (k) { return !k.npc; }), bgs = ['jinja', 'yuki', 'dote', 'ennichi', 'fuji', 'take'];
-    var ai = { sig: 66 + Math.floor(r() * 22), spd: 0.8 + r() * 0.25, acc: 0.45 + r() * 0.35, gauge: 0.8 + r() * 0.5 };
+    var ai = { sig: 58 + Math.floor(r() * 10), spd: 0.9 + r() * 0.15, acc: 0.5 + r() * 0.2, gauge: 0.6 + r() * 0.3, spMax: 3 };   // 中くらい以上の強さ(8〜11人目くらい)
     var q = ['smash', 'lob', 'curve', 'clone', 'wind', 'drop'], names = { smash: '強打', lob: '高い球', curve: '魔球', clone: '分身', wind: '風', drop: 'ふわり球' }, a, b;
     a = pick(q); b = pick(q); ai[a] = 0.3; if (b !== a) ai[b] = 0.25;
     return { id: 'daily' + key, daily: true, name: pick(n1) + pick(n2), bg: pick(bgs), kuse: '今日のくせ: ' + names[a] + (b !== a ? ' と ' + names[b] : ''), hint: '',
